@@ -1,0 +1,135 @@
+openapi: 3.0.3
+info:
+  title: CampusSpark AI Full-Stack API
+  version: 1.0.0
+  description: RESTful APIs for Authentication, Student Management, Tasks, Inquiries, Generative AI, and Diagnostics.
+servers:
+  - url: http://localhost:5000
+paths:
+  /api/health:
+    get:
+      summary: Health check and DB/AI provider status
+      responses:
+        "200":
+          description: Service status JSON
+  /api/diagnostics:
+    get:
+      summary: Performance metrics and security audit summary
+      responses:
+        "200":
+          description: Diagnostics JSON
+  /api/auth/register:
+    post:
+      summary: Register a new user account
+      responses:
+        "201":
+          description: User created with JWT
+  /api/auth/login:
+    post:
+      summary: Authenticate existing user and receive JWT
+      responses:
+        "200":
+          description: Authenticated user + JWT
+  /api/auth/me:
+    get:
+      summary: Get profile of authenticated user
+      responses:
+        "200":
+          description: Current user profile
+  /api/students:
+    get:
+      summary: List, search, filter, and sort students
+      responses:
+        "200":
+          description: Paginated student list
+    post:
+      summary: Create a new student record
+      responses:
+        "201":
+          description: Student created
+  /api/students/{id}:
+    get:
+      summary: Fetch single student by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Student object
+    put:
+      summary: Update a student record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated student
+    delete:
+      summary: Delete a student record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted confirmation
+  /api/tasks:
+    get:
+      summary: List sprint/study tasks
+      responses:
+        "200":
+          description: Tasks list
+    post:
+      summary: Create a task
+      responses:
+        "201":
+          description: Created task
+  /api/inquiries:
+    get:
+      summary: List contact/admissions inquiries
+      responses:
+        "200":
+          description: Inquiries list
+    post:
+      summary: Submit validated inquiry
+      responses:
+        "201":
+          description: Inquiry saved
+  /api/ai/text:
+    post:
+      summary: AI-powered text generation (Gemini / OpenAI / Fallback)
+      responses:
+        "200":
+          description: Generated text
+  /api/ai/chat:
+    post:
+      summary: Context-aware college/business AI chatbot
+      responses:
+        "200":
+          description: Chatbot reply
+  /api/ai/content:
+    post:
+      summary: Generate blog, email, or social media content
+      responses:
+        "200":
+          description: Generated marketing/editorial content
+  /api/ai/image/generate:
+    post:
+      summary: Generate AI image from text prompt
+      responses:
+        "200":
+          description: Image URL and metadata
+  /api/ai/image/caption:
+    post:
+      summary: Generate caption for uploaded base64 image
+      responses:
+        "200":
+          description: Image caption

@@ -1,0 +1,142 @@
+{
+  "info": {
+    "name": "CampusSpark AI REST API",
+    "_postman_id": "a7f3c8e2-2026-4d1b-9c31-campusspark",
+    "description": "Complete Postman collection for CampusSpark AI (Auth, Student Management CRUD, Tasks CRUD, Inquiries, Generative AI, and Diagnostics).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "jwtToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "System Health & Diagnostics",
+      "item": [
+        {
+          "name": "GET Health",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+        },
+        {
+          "name": "GET Security & Performance Diagnostics",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/diagnostics" }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "POST Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Tester\",\n  \"email\": \"tester@campusspark.edu\",\n  \"password\": \"Test@123\",\n  \"role\": \"student\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "POST Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@campusspark.ai\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "GET Current User (/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Students CRUD",
+      "item": [
+        {
+          "name": "GET All Students",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/students" }
+        },
+        {
+          "name": "GET Student Stats",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/students/stats" }
+        },
+        {
+          "name": "POST Create Student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rollNumber\": \"CS2026-108\",\n  \"name\": \"Neha Kulkarni\",\n  \"email\": \"neha@campusspark.edu\",\n  \"department\": \"Computer Science\",\n  \"semester\": 6,\n  \"gpa\": 9.1,\n  \"attendance\": 95,\n  \"status\": \"Honors\",\n  \"skills\": [\"Node.js\", \"MongoDB\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/students"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Generative AI",
+      "item": [
+        {
+          "name": "POST AI Text Generation",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prompt\": \"Write 3 tips for building scalable Express APIs.\",\n  \"tone\": \"clear\"\n}"
+            },
+            "url": "{{baseUrl}}/api/ai/text"
+          }
+        },
+        {
+          "name": "POST AI Chatbot",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"How many students are currently enrolled?\"\n}"
+            },
+            "url": "{{baseUrl}}/api/ai/chat"
+          }
+        },
+        {
+          "name": "POST AI Content Generator",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contentType\": \"blog\",\n  \"topic\": \"AI-First Campus Engineering\",\n  \"tone\": \"professional\"\n}"
+            },
+            "url": "{{baseUrl}}/api/ai/content"
+          }
+        },
+        {
+          "name": "POST AI Image Generator",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prompt\": \"Modern AI robotics university campus\",\n  \"style\": \"digital-art\"\n}"
+            },
+            "url": "{{baseUrl}}/api/ai/image/generate"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login &amp; Registration — CampusSpark AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="/css/styles.css" rel="stylesheet" />
+</head>
+<body>
+  <div id="appNavbar"></div>
+
+  <main class="py-5">
+    <div class="container">
+      <div class="row justify-content-center g-4">
+        <div class="col-lg-6">
+          <div class="card glass-card p-4">
+            <h1 class="h4 fw-bold mb-1"><i class="bi bi-shield-lock-fill text-primary me-2"></i>Authentication &amp; Authorization</h1>
+            <p class="text-secondary small mb-3">Express.js + MongoDB + Bcrypt + JWT role-based authentication.</p>
+
+            <!-- Active Session Card (visible when logged in) -->
+            <div id="sessionProfileBox" class="alert alert-success d-none mb-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="fw-bold" id="profileName">Signed In</div>
+                  <div class="small" id="profileDetails"></div>
+                </div>
+                <button id="verifyMeBtn" class="btn btn-sm btn-outline-success" type="button">Verify /api/auth/me</button>
+              </div>
+            </div>
+
+            <ul class="nav nav-tabs mb-3" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#loginTab" type="button">Login</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#registerTab" type="button">Register</button>
+              </li>
+            </ul>
+
+            <div class="tab-content">
+              <div class="tab-pane fade show active" id="loginTab">
+                <form id="loginForm" class="needs-validation" novalidate>
+                  <div class="mb-3">
+                    <label class="form-label" for="loginEmail">Email Address</label>
+                    <input id="loginEmail" type="email" class="form-control" required placeholder="admin@campusspark.ai" />
+                    <div class="invalid-feedback">Valid email required.</div>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label" for="loginPassword">Password</label>
+                    <input id="loginPassword" type="password" class="form-control" required minlength="6" placeholder="••••••••" />
+                    <div class="invalid-feedback">Password must be at least 6 characters.</div>
+                  </div>
+                  <button class="btn btn-primary w-100 mb-3" type="submit">Sign In</button>
+                </form>
+
+                <div class="border-top pt-3">
+                  <div class="small text-secondary mb-2">Quick Demo Credentials:</div>
+                  <div class="d-flex flex-wrap gap-2">
+                    <button id="demoAdminBtn" class="btn btn-sm btn-outline-primary" type="button">Fill Admin Demo</button>
+                    <button id="demoStudentBtn" class="btn btn-sm btn-outline-secondary" type="button">Fill Student Demo</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-pane fade" id="registerTab">
+                <form id="registerForm" class="needs-validation" novalidate>
+                  <div class="mb-3">
+                    <label class="form-label" for="regName">Full Name</label>
+                    <input id="regName" type="text" class="form-control" required minlength="2" placeholder="Diya Kulkarni" />
+                    <div class="invalid-feedback">Name must be at least 2 characters.</div>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label" for="regEmail">Email Address</label>
+                    <input id="regEmail" type="email" class="form-control" required placeholder="diya@campusspark.edu" />
+                    <div class="invalid-feedback">Valid email required.</div>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label" for="regRole">Account Role</label>
+                    <select id="regRole" class="form-select">
+                      <option value="student">Student</option>
+                      <option value="faculty">Faculty</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label" for="regPassword">Password (min 6 chars)</label>
+                    <input id="regPassword" type="password" class="form-control" required minlength="6" />
+                    <div class="progress mt-2" style="height: 6px;">
+                      <div id="pwdStrengthBar" class="progress-bar" style="width: 0%;"></div>
+                    </div>
+                    <div id="pwdStrengthLabel" class="form-text">Password strength: —</div>
+                  </div>
+                  <button class="btn btn-success w-100" type="submit">Create Account</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="appFooter"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

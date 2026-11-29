@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generative AI Studio — CampusSpark AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="/css/styles.css" rel="stylesheet" />
+</head>
+<body>
+  <div id="appNavbar"></div>
+
+  <main class="py-4">
+    <div class="container">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+        <div>
+          <h1 class="h3 fw-bold mb-1"><i class="bi bi-stars text-primary me-2"></i>Generative AI Studio</h1>
+          <p class="text-secondary mb-0">Text Generation, Content Creation (Blogs/Emails/Social), AI Image Generation &amp; Image Captioning.</p>
+        </div>
+        <span id="aiProviderBadge" class="badge text-bg-secondary px-3 py-2">Checking AI Providers...</span>
+      </div>
+
+      <ul class="nav nav-pills mb-4 gap-2" id="aiTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabText" type="button">
+            <i class="bi bi-chat-left-text me-1"></i>Text Generator
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabContent" type="button">
+            <i class="bi bi-megaphone me-1"></i>Content Studio (Blog/Email/Social)
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabImgGen" type="button">
+            <i class="bi bi-image me-1"></i>Image Generator
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabImgCap" type="button">
+            <i class="bi bi-eye me-1"></i>Image Captioning
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <!-- Tab 1: AI Text Generator (#9) -->
+        <div class="tab-pane fade show active" id="tabText">
+          <div class="row g-4">
+            <div class="col-lg-5">
+              <form id="aiTextForm" class="card glass-card p-4">
+                <h5 class="fw-bold mb-3">AI Text Generation (Gemini / OpenAI)</h5>
+                <div class="mb-3">
+                  <label class="form-label" for="textPrompt">Prompt *</label>
+                  <textarea id="textPrompt" class="form-control" rows="4" required placeholder="Explain how REST APIs and MongoDB power modern college portals..."></textarea>
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <label class="form-label" for="textTone">Tone</label>
+                    <select id="textTone" class="form-select">
+                      <option value="clear">Clear &amp; Concise</option>
+                      <option value="academic">Academic</option>
+                      <option value="startup-pitch">Startup Pitch</option>
+                      <option value="creative">Creative</option>
+                    </select>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label" for="textLength">Length</label>
+                    <select id="textLength" class="form-select">
+                      <option value="short">Short</option>
+                      <option value="medium" selected>Medium</option>
+                      <option value="detailed">Detailed</option>
+                    </select>
+                  </div>
+                </div>
+                <button class="btn btn-primary w-100" type="submit">
+                  <i class="bi bi-magic me-1"></i>Generate Text
+                </button>
+              </form>
+            </div>
+            <div class="col-lg-7">
+              <div class="card glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span id="textMetaBadge" class="badge text-bg-light border text-dark">Waiting for prompt</span>
+                  <button id="copyTextBtn" class="btn btn-sm btn-outline-secondary" type="button"><i class="bi bi-clipboard me-1"></i>Copy</button>
+                </div>
+                <div id="aiTextOutput" class="code-output bg-body-tertiary p-3 rounded-3 flex-grow-1">Generated AI text will appear here...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Content Studio (#11) -->
+        <div class="tab-pane fade" id="tabContent">
+          <div class="row g-4">
+            <div class="col-lg-5">
+              <form id="aiContentForm" class="card glass-card p-4">
+                <h5 class="fw-bold mb-3">Blog, Email &amp; Social Post Generator</h5>
+                <div class="mb-3">
+                  <label class="form-label" for="contentType">Content Format</label>
+                  <select id="contentType" class="form-select">
+                    <option value="blog">Blog Article</option>
+                    <option value="email">Professional Email</option>
+                    <option value="social">Social Media Post (LinkedIn / X)</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="contentTopic">Topic *</label>
+                  <input id="contentTopic" type="text" class="form-control" required placeholder="Launching CampusSpark AI 2026 Hackathon" />
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <label class="form-label" for="contentTone">Tone</label>
+                    <select id="contentTone" class="form-select">
+                      <option value="professional">Professional</option>
+                      <option value="energetic">Energetic</option>
+                      <option value="persuasive">Persuasive</option>
+                      <option value="casual">Casual</option>
+                    </select>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label" for="contentAudience">Audience</label>
+                    <input id="contentAudience" type="text" class="form-control" value="college developers" />
+                  </div>
+                </div>
+                <button class="btn btn-primary w-100" type="submit">
+                  <i class="bi bi-pen-fill me-1"></i>Generate Content
+                </button>
+              </form>
+            </div>
+            <div class="col-lg-7">
+              <div class="card glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span id="contentMetaBadge" class="badge text-bg-light border text-dark">Ready</span>
+                  <div class="d-flex gap-2">
+                    <button id="copyContentBtn" class="btn btn-sm btn-outline-secondary" type="button"><i class="bi bi-clipboard me-1"></i>Copy</button>
+                    <button id="downloadContentBtn" class="btn btn-sm btn-outline-primary" type="button"><i class="bi bi-download me-1"></i>.MD</button>
+                  </div>
+                </div>
+                <div id="aiContentOutput" class="code-output bg-body-tertiary p-3 rounded-3 flex-grow-1">Your blog post, email, or social copy will appear here...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: AI Image Generator (#12) -->
+        <div class="tab-pane fade" id="tabImgGen">
+          <div class="row g-4">
+            <div class="col-lg-5">
+              <form id="aiImgGenForm" class="card glass-card p-4">
+                <h5 class="fw-bold mb-3">AI Image Generation</h5>
+                <div class="mb-3">
+                  <label class="form-label" for="imgPrompt">Visual Prompt *</label>
+                  <textarea id="imgPrompt" class="form-control" rows="3" required placeholder="Futuristic university innovation lab with glowing holographic dashboards"></textarea>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="imgStyle">Art Style</label>
+                  <select id="imgStyle" class="form-select">
+                    <option value="digital-art">Digital Art</option>
+                    <option value="photorealistic">Photorealistic</option>
+                    <option value="isometric-3d">Isometric 3D</option>
+                    <option value="minimalist-vector">Minimalist Vector</option>
+                  </select>
+                </div>
+                <button class="btn btn-primary w-100" type="submit">
+                  <i class="bi bi-brush-fill me-1"></i>Generate AI Image
+                </button>
+              </form>
+            </div>
+            <div class="col-lg-7">
+              <div class="card glass-card p-4 text-center">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <span id="imgGenMetaBadge" class="badge text-bg-light border text-dark">Pollinations / DALL-E Ready</span>
+                  <a id="downloadImgLink" href="#" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary d-none">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>Open Full Image
+                  </a>
+                </div>
+                <div id="imgGenStage" class="bg-body-tertiary rounded-3 p-4 d-flex align-items-center justify-content-center" style="min-height: 300px;">
+                  <span class="text-secondary">Generated artwork will appear here...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: AI Image Captioning (#12) -->
+        <div class="tab-pane fade" id="tabImgCap">
+          <div class="row g-4">
+            <div class="col-lg-5">
+              <form id="aiImgCapForm" class="card glass-card p-4">
+                <h5 class="fw-bold mb-3">AI Image Captioning</h5>
+                <div id="captionDropZone" class="drop-zone mb-3">
+                  <i class="bi bi-cloud-arrow-up fs-2 text-primary"></i>
+                  <div class="fw-semibold mt-1">Click or drag &amp; drop an image</div>
+                  <div class="small text-secondary">PNG, JPG, or WEBP (max 4 MB)</div>
+                  <input id="captionFileInput" type="file" accept="image/*" class="d-none" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="captionHint">Optional Context Hint</label>
+                  <input id="captionHint" type="text" class="form-control" placeholder="e.g. robotics lab demo, campus architecture" />
+                </div>
+                <button class="btn btn-primary w-100" type="submit">
+                  <i class="bi bi-eye-fill me-1"></i>Caption Image
+                </button>
+              </form>
+            </div>
+            <div class="col-lg-7">
+              <div class="card glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <span id="imgCapMetaBadge" class="badge text-bg-light border text-dark">Upload an image to inspect</span>
+                </div>
+                <div id="captionPreviewBox" class="mb-3 text-center d-none">
+                  <img id="captionPreviewImg" src="" alt="Uploaded preview" class="img-fluid rounded-3 border" style="max-height: 220px;" />
+                </div>
+                <div id="aiCaptionOutput" class="code-output bg-body-tertiary p-3 rounded-3 flex-grow-1">AI image caption and tags will appear here...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="appFooter"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/ai-studio.js"></script>
+</body>
+</html>
