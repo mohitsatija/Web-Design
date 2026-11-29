@@ -117,6 +117,7 @@ async function callPollinationsText(prompt, { systemInstruction = '', temperatur
 }
 
 async function runTextLLM(prompt, options = {}) {
+  let rateLimitMessage = '';
   try {
     const gem = await callGemini(prompt, options);
     if (gem && gem.text) return gem;
@@ -133,9 +134,12 @@ async function runTextLLM(prompt, options = {}) {
     const pub = await callPollinationsText(prompt, options);
     if (pub && pub.text) return pub;
   } catch (err) {
+    if (err.message.includes('402')) {
+      rateLimitMessage = 'Free public AI allows 1 request every 45 seconds. Wait ~45s and retry, or add GEMINI_API_KEY in .env for unlimited instant AI.';
+    }
     console.warn('[AI] Pollinations text call failed, falling back locally:', err.message);
   }
-  return null;
+  return rateLimitMessage ? { rateLimitMessage } : null;
 }
 
 async function generateText({ prompt, tone = 'clear', maxLength = 'medium' }) {
@@ -143,21 +147,24 @@ async function generateText({ prompt, tone = 'clear', maxLength = 'medium' }) {
     maxLength === 'short' ? 'around 2-4 concise sentences' : maxLength === 'detailed' ? 'a thorough, well-structured explanation with examples' : 'a clear, medium-length response';
   const systemInstruction = `You are LakshayKhandelwalWeb AI, a helpful academic and startup assistant. Answer the user's request directly and accurately in a ${tone} tone using ${lengthHint}.`;
   const live = await runTextLLM(prompt, { systemInstruction, temperature: 0.7 });
-  if (live) {
+  if (live && live.text) {
     return { ...live, output: live.text };
   }
 
   const clean = prompt.trim();
+  const note = live?.rateLimitMessage || 'Add GEMINI_API_KEY or OPENAI_API_KEY in .env for live cloud AI generation.';
   const output = [
-    `### AI Response (${tone} tone)`,
-    `Prompt: **"${clean}"**`,
+    `### AI Draft (${tone} tone)`,
+    `Topic: **"${clean}"**`,
     '',
-    'Unable to reach an external AI provider right now. Add `GEMINI_API_KEY` or `OPENAI_API_KEY` in `.env` (or check internet connectivity) for live generation.',
+    `> ⏳ **Note:** ${note}`,
+    '',
+    `- **Summary:** ${clean.charAt(0).toUpperCase() + clean.slice(1)} is ready for live AI expansion once the 45s public cooldown clears or a Gemini/OpenAI key is configured in \`.env\`.`,
   ].join('\n');
 
   return {
-    provider: 'LakshayKhandelwalWeb Offline Fallback',
-    model: 'offline-fallback-v1',
+    provider: live?.rateLimitMessage ? 'Public AI Cooldown (Wait ~45s)' : 'LakshayKhandelwalWeb Offline Fallback',
+    model: 'fallback-v1',
     mode: 'demo-fallback',
     output,
   };
@@ -176,7 +183,7 @@ async function generateContent({ contentType = 'blog', topic, tone = 'profession
     systemInstruction: 'You are an expert copywriter and technical communicator.',
     temperature: 0.75,
   });
-  if (live) {
+  if (live && live.text) {
     return { ...live, contentType, output: live.text };
   }
 
@@ -198,8 +205,12 @@ async function generateContent({ contentType = 'blog', topic, tone = 'profession
     output = `# ${topic}\n\nA practical guide for ${audience} in a ${tone} tone.`;
   }
 
+  if (live?.rateLimitMessage) {
+    output = `> ⏳ ${live.rateLimitMessage}\n\n` + output;
+  }
+
   return {
-    provider: 'LakshayKhandelwalWeb Offline Fallback',
+    provider: live?.rateLimitMessage ? 'Public AI Cooldown (Wait ~45s)' : 'LakshayKhandelwalWeb Offline Fallback',
     model: 'template-llm-fallback',
     mode: 'demo-fallback',
     contentType,
@@ -226,7 +237,7 @@ async function chatWithAssistant({ message, history = [] }) {
   const fullPrompt = recentHistory ? `${recentHistory}\nUser: ${message}` : message;
 
   const live = await runTextLLM(fullPrompt, { systemInstruction, temperature: 0.6 });
-  if (live) {
+  if (live && live.text) {
     return { ...live, reply: live.text };
   }
 
