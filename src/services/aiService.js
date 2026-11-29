@@ -289,11 +289,11 @@ async function generateImage({ prompt, style = 'digital-art', size = '1024x1024'
 
   const seed = Math.floor(Math.random() * 100000);
   const encoded = encodeURIComponent(styledPrompt);
-  const remoteUrl = `https://image.pollinations.ai/prompt/${encoded}?width=768&height=512&seed=${seed}&nologo=true`;
+  const remoteUrl = `https://image.pollinations.ai/prompt/${encoded}?width=512&height=512&model=turbo&seed=${seed}&nologo=true`;
 
   if (process.env.DISABLE_PUBLIC_AI !== 'true') {
     try {
-      const imgResp = await fetch(remoteUrl, { signal: AbortSignal.timeout(25000) });
+      const imgResp = await fetch(remoteUrl, { signal: AbortSignal.timeout(22000) });
       if (imgResp.ok) {
         const contentType = imgResp.headers.get('content-type') || 'image/jpeg';
         if (contentType.startsWith('image/')) {
@@ -301,7 +301,7 @@ async function generateImage({ prompt, style = 'digital-art', size = '1024x1024'
           const b64 = Buffer.from(arrayBuf).toString('base64');
           return {
             provider: 'Pollinations Public AI',
-            model: 'flux-public',
+            model: 'turbo-public',
             mode: 'public-api',
             imageUrl: `data:${contentType};base64,${b64}`,
             remoteUrl,
@@ -310,13 +310,34 @@ async function generateImage({ prompt, style = 'digital-art', size = '1024x1024'
         }
       }
     } catch (err) {
-      console.warn('[AI] Server-side image proxy fetch failed, returning URL:', err.message);
+      console.warn('[AI] Server-side image proxy fetch failed, trying AI SVG fallback:', err.message);
+    }
+
+    // Guaranteed visual fallback: AI-generated SVG artwork via text LLM if image endpoint is busy (503/timeout)
+    try {
+      const svgRes = await callPollinationsText(
+        `Create a clean, colorful, detailed 512x512 SVG illustration representing: "${prompt}" in ${style} style. Return ONLY raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">...</svg> markup with gradients and shapes, no markdown fences.`,
+        { temperature: 0.7 }
+      );
+      const match = svgRes?.text?.match(/<svg[\s\S]*<\/svg>/i);
+      if (match) {
+        const svgB64 = Buffer.from(match[0], 'utf8').toString('base64');
+        return {
+          provider: 'Pollinations AI Vector Engine',
+          model: 'ai-svg-fallback',
+          mode: 'public-api',
+          imageUrl: `data:image/svg+xml;base64,${svgB64}`,
+          prompt: styledPrompt,
+        };
+      }
+    } catch (err) {
+      console.warn('[AI] AI SVG fallback failed:', err.message);
     }
   }
 
   return {
     provider: 'Pollinations Public AI API',
-    model: 'flux-public',
+    model: 'turbo-public',
     mode: 'public-api',
     imageUrl: remoteUrl,
     prompt: styledPrompt,
