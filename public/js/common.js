@@ -203,14 +203,14 @@
       </div>
       <div id="chatbotMessages" class="chatbot-messages">
         <div class="chat-bubble bot">
-          Hi! I'm the <strong>LakshayKhandelwalWeb</strong> AI assistant. Ask me about admissions, student GPA stats, AI Studio tools, or REST APIs!
+          Hi! I'm the <strong>JECRC University &amp; LakshayKhandelwalWeb</strong> AI assistant. Ask me about JECRC placements, courses, JU Rhythm, hostels, or student stats!
         </div>
       </div>
       <div class="px-2 pb-1 d-flex flex-wrap gap-1">
+        <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-chat-btn" type="button" data-q="What are JECRC University placements?">JECRC Placements</button>
+        <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-chat-btn" type="button" data-q="What courses does JECRC University offer?">JECRC Courses</button>
+        <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-chat-btn" type="button" data-q="Tell me about JU Rhythm fest and clubs">JU Rhythm</button>
         <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-chat-btn" type="button" data-q="List top GPA students">Top students</button>
-        <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-chat-btn" type="button" data-q="Show tasks">Tasks</button>
-        <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-chat-btn" type="button" data-q="What courses and departments are offered?">Admissions</button>
-        <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-chat-btn" type="button" data-q="Where can I test the REST APIs?">API docs</button>
       </div>
       <form id="chatbotForm" class="p-2 border-top d-flex gap-2">
         <input id="chatbotInput" type="text" class="form-control form-control-sm" placeholder="Ask LakshayKhandelwalWeb AI..." required />

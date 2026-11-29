@@ -26,9 +26,11 @@ test.after(async () => {
   if (server) {
     await new Promise((resolve) => server.close(resolve));
   }
-  const dbPath = path.join(__dirname, '..', 'data', 'db.json');
-  if (fs.existsSync(dbPath)) {
-    fs.unlinkSync(dbPath);
+  for (const file of ['db.json', 'jecrc_custom.json']) {
+    const filePath = path.join(__dirname, '..', 'data', file);
+    if (fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
   }
 });
 
@@ -177,6 +179,23 @@ test('AI endpoints (text, chat, content, image generate & caption) respond clean
   const chatTaskData = await chatAddTask.json();
   assert.equal(chatTaskData.mode, 'live-action');
   assert.ok(chatTaskData.reply.includes('Chatbot created task'));
+
+  const jecrcRes = await fetch(`${baseUrl}/api/ai/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: 'What are JECRC University placements?' }),
+  });
+  assert.equal(jecrcRes.status, 200);
+  const jecrcData = await jecrcRes.json();
+  assert.equal(jecrcData.mode, 'jecrc-knowledge');
+  assert.ok(jecrcData.reply.includes('33 LPA'));
+
+  const teachRes = await fetch(`${baseUrl}/api/ai/knowledge`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ note: 'JECRC Central Library stays open until 8 PM on weekdays.' }),
+  });
+  assert.equal(teachRes.status, 201);
 
   const contentRes = await fetch(`${baseUrl}/api/ai/content`, {
     method: 'POST',

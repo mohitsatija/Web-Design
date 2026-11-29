@@ -7,8 +7,22 @@ const {
   generateImage,
   captionImage,
 } = require('../services/aiService');
+const { addCustomNote, loadCustomNotes } = require('../data/jecrcKnowledge');
 
 const router = express.Router();
+
+router.get('/knowledge', (_req, res) => {
+  res.json({ college: 'JECRC University, Jaipur', customNotes: loadCustomNotes() });
+});
+
+router.post('/knowledge', (req, res) => {
+  const { note } = req.body || {};
+  if (!note || String(note).trim().length < 3) {
+    return res.status(400).json({ error: 'Knowledge note must be at least 3 characters.' });
+  }
+  const saved = addCustomNote(note);
+  return res.status(201).json({ message: 'JECRC University note saved.', note: saved });
+});
 
 router.get('/status', (_req, res) => {
   res.json({ providers: getConfiguredProviders() });

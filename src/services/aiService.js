@@ -1,4 +1,10 @@
 const { dataStore } = require('./dataStore');
+const {
+  addCustomNote,
+  loadCustomNotes,
+  getAllJecrcSummaryText,
+  findJecrcMatches,
+} = require('../data/jecrcKnowledge');
 
 function getConfiguredProviders() {
   return {
@@ -222,7 +228,19 @@ async function chatWithAssistant({ message, history = [] }) {
   const trimmed = String(message || '').trim();
   const lower = trimmed.toLowerCase();
 
-  // Direct live-database actions (instant, works even without external API keys)
+  // 1. Teach / Feed custom JECRC college knowledge directly via chat
+  const teachMatch = trimmed.match(/^(?:teach|feed|save\s+note|remember)\s*(?:jecrc)?\s*[:\-]\s*(.+)$/i);
+  if (teachMatch && teachMatch[1].trim().length >= 3) {
+    const saved = addCustomNote(teachMatch[1].trim());
+    return {
+      provider: 'JECRC University Knowledge Base',
+      model: 'jecrc-kb-v1',
+      mode: 'knowledge-saved',
+      reply: `Saved to JECRC University knowledge base: **"${saved.text}"**\n\nAsk me about it anytime!`,
+    };
+  }
+
+  // 2. Direct live-database actions (instant, works even without external API keys)
   const addTaskMatch = trimmed.match(/^(?:add|create)\s+task\s*[:\-]?\s*(.+)$/i);
   if (addTaskMatch && addTaskMatch[1].trim().length >= 2) {
     const created = await dataStore.createTask({
@@ -279,11 +297,27 @@ async function chatWithAssistant({ message, history = [] }) {
     };
   }
 
-  const contextNote = `Live LakshayKhandelwalWeb Portal Stats: ${stats.totalStudents} enrolled students, average GPA ${stats.avgGpa}, average attendance ${stats.avgAttendance}%. Available pages: Home (/index.html), Students CRUD (/students.html), AI Studio (/ai-studio.html), Auth (/auth.html), API Docs (/docs.html), Contact (/contact.html).`;
+  // 3. Direct JECRC University Knowledge Base lookup (instant, accurate, zero cooldown)
+  const isJecrcQuery = /\b(jecrc|ju\s+rhythm|rhythm|vidhani|sitapura|maverick|abhivyakti|vogue|hostel|placement|recruiter|lpa|package|helpline|warden|jic|incubation|school|b\.?tech|courses?|programs?|admissions?)\b/i.test(lower);
+  const jecrcReply = isJecrcQuery ? findJecrcMatches(trimmed) : null;
+  if (jecrcReply) {
+    return {
+      provider: 'JECRC University Knowledge Base',
+      model: 'jecrc-rag-v1',
+      mode: 'jecrc-knowledge',
+      reply: jecrcReply,
+    };
+  }
+
+  const contextNote = [
+    `Live LakshayKhandelwalWeb Portal Stats: ${stats.totalStudents} enrolled students, average GPA ${stats.avgGpa}, average attendance ${stats.avgAttendance}%.`,
+    'Available pages: Home (/index.html), Students CRUD (/students.html), AI Studio (/ai-studio.html), Auth (/auth.html), API Docs (/docs.html), Contact (/contact.html).',
+    `JECRC University Jaipur Reference:\n${getAllJecrcSummaryText()}`,
+  ].join('\n\n');
 
   const systemInstruction = [
-    'You are the official AI Chatbot for LakshayKhandelwalWeb (a college & EdTech startup platform).',
-    'Answer any user question helpfully, concisely, and accurately. When asked about the site, admissions, students, or APIs, use the live portal context.',
+    'You are the official AI Chatbot for LakshayKhandelwalWeb & JECRC University Jaipur.',
+    'Answer any user question helpfully, concisely, and accurately using the provided JECRC University knowledge base and live portal stats.',
     contextNote,
   ].join(' ');
 
@@ -303,15 +337,13 @@ async function chatWithAssistant({ message, history = [] }) {
   let reply = '';
   if (lower.includes('student') || lower.includes('gpa') || lower.includes('stat') || lower.includes('record')) {
     reply = `Right now LakshayKhandelwalWeb tracks **${stats.totalStudents} students** with an average GPA of **${stats.avgGpa}** and **${stats.avgAttendance}%** attendance. Try asking **"list students"** or visit [Students Page](/students.html)!`;
-  } else if (lower.includes('admission') || lower.includes('course') || lower.includes('department')) {
-    reply = 'LakshayKhandelwalWeb offers programs in **Computer Science**, **AI & Data Science**, **Information Technology**, **Electronics**, and **Business Tech**. Visit [Contact & Admissions](/contact.html)!';
   } else if (lower.includes('api') || lower.includes('postman') || lower.includes('doc')) {
     reply = 'All RESTful APIs (`/api/students`, `/api/auth`, `/api/tasks`, `/api/ai/*`) and the Postman collection are on [API & Health Docs](/docs.html).';
   } else if (lower.includes('login') || lower.includes('auth') || lower.includes('password')) {
     reply = 'Sign in or register on [Auth Page](/auth.html). Demo accounts: `admin@campusspark.ai` / `Admin@123` or `student@campusspark.ai` / `Student@123`.';
   } else {
     const cooldown = live?.rateLimitMessage ? `\n\n> ⏳ ${live.rateLimitMessage}` : '';
-    reply = `Hi! I'm the **LakshayKhandelwalWeb AI** assistant. Currently we have **${stats.totalStudents} active students** (avg GPA ${stats.avgGpa}). You can ask me to **list students**, **show tasks**, **add task: ...**, or ask general questions!${cooldown}`;
+    reply = `Hi! I'm the **LakshayKhandelwalWeb & JECRC University AI** assistant. Ask me about **JECRC placements**, **courses**, **JU Rhythm & clubs**, **hostels**, **admissions helpline**, or **list students** / **show tasks**!${cooldown}`;
   }
 
   return {

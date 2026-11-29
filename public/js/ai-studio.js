@@ -377,8 +377,26 @@
     document.getElementById('studioChatClearBtn').addEventListener('click', () => {
       studioHistory = [];
       studioChatMsgs.innerHTML =
-        '<div class="chat-bubble bot">Chat cleared. Ask me to <strong>list students</strong>, <strong>show tasks</strong>, <strong>add task: ...</strong>, or ask any question!</div>';
-      studioChatMeta.textContent = 'Ready';
+        '<div class="chat-bubble bot">Chat cleared. Ask me about <strong>JECRC University</strong> (placements, courses, JU Rhythm, hostels), or <strong>list students</strong> / <strong>show tasks</strong>!</div>';
+      studioChatMeta.textContent = 'JECRC KB Ready';
+    });
+
+    document.getElementById('feedCollegeForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('feedCollegeInput');
+      const note = input.value.trim();
+      if (note.length < 3) return;
+      try {
+        await apiFetch('/api/ai/knowledge', {
+          method: 'POST',
+          body: JSON.stringify({ note }),
+        });
+        input.value = '';
+        showToast('JECRC University note saved to chatbot!', 'success');
+        appendStudioMsg('bot', `Saved new JECRC University knowledge: **${note}**`);
+      } catch (err) {
+        showToast(err.message, 'danger');
+      }
     });
 
     if (window.location.hash === '#chatbot') {
