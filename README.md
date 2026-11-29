@@ -1,4 +1,4 @@
-# CampusSpark AI — All-in-One Full-Stack Web Application
+# LakshayKhandelwalWeb — All-in-One Full-Stack Web Application
 
 A unified, production-ready Full-Stack AI Web Application integrating responsive Bootstrap 5 UI, interactive JavaScript DOM manipulation, multi-page navigation & form validation, Node.js/Express RESTful APIs, MongoDB persistence, JWT authentication, Student Management System, Generative AI Studio (Text, Content, Images & Chatbot), Postman/OpenAPI documentation, automated testing, security hardening, and cloud deployment configurations.
 

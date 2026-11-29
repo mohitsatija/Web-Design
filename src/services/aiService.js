@@ -191,10 +191,10 @@ async function generateContent({ contentType = 'blog', topic, tone = 'profession
 
 async function chatWithAssistant({ message, history = [] }) {
   const stats = await dataStore.getStudentStats();
-  const contextNote = `Live CampusSpark Portal Stats: ${stats.totalStudents} enrolled students, average GPA ${stats.avgGpa}, average attendance ${stats.avgAttendance}%.`;
+  const contextNote = `Live LakshayKhandelwalWeb Portal Stats: ${stats.totalStudents} enrolled students, average GPA ${stats.avgGpa}, average attendance ${stats.avgAttendance}%.`;
 
   const systemInstruction = [
-    'You are SparkBot, the official AI Chatbot for CampusSpark AI (a college & EdTech startup platform).',
+    'You are the official AI Chatbot for LakshayKhandelwalWeb (a college & EdTech startup platform).',
     'Be concise, friendly, and accurate. Help users with admissions, courses, Student Management System features, AI Studio tools, REST API docs, and deployment.',
     contextNote,
   ].join(' ');
@@ -215,9 +215,9 @@ async function chatWithAssistant({ message, history = [] }) {
   const lower = message.toLowerCase();
   let reply = '';
   if (lower.includes('student') || lower.includes('gpa') || lower.includes('record')) {
-    reply = `Right now the portal tracks **${stats.totalStudents} students** with an average GPA of **${stats.avgGpa}** and **${stats.avgAttendance}%** attendance. You can add, search, edit, or delete records on the [Students Page](/students.html)!`;
+    reply = `Right now LakshayKhandelwalWeb tracks **${stats.totalStudents} students** with an average GPA of **${stats.avgGpa}** and **${stats.avgAttendance}%** attendance. You can add, search, edit, or delete records on the [Students Page](/students.html)!`;
   } else if (lower.includes('admission') || lower.includes('course') || lower.includes('department')) {
-    reply = 'CampusSpark offers programs in **Computer Science**, **AI & Data Science**, **Information Technology**, **Electronics**, and **Business Tech**. Head to the [Contact & Admissions Page](/contact.html) to submit an inquiry!';
+    reply = 'LakshayKhandelwalWeb offers programs in **Computer Science**, **AI & Data Science**, **Information Technology**, **Electronics**, and **Business Tech**. Head to the [Contact & Admissions Page](/contact.html) to submit an inquiry!';
   } else if (lower.includes('api') || lower.includes('postman') || lower.includes('doc')) {
     reply = 'All RESTful APIs (`/api/students`, `/api/auth`, `/api/tasks`, `/api/ai/*`) are documented on the [API & Health Docs Page](/docs.html), where you can also download the Postman collection!';
   } else if (lower.includes('login') || lower.includes('auth') || lower.includes('password')) {
@@ -225,11 +225,11 @@ async function chatWithAssistant({ message, history = [] }) {
   } else if (lower.includes('image') || lower.includes('blog') || lower.includes('content') || lower.includes('ai')) {
     reply = 'Visit our [AI Studio](/ai-studio.html) to generate custom text, blogs/emails/social posts, AI images, and image captions!';
   } else {
-    reply = `Hi! I'm **SparkBot**, your CampusSpark AI assistant. Currently we have **${stats.totalStudents} active students** (avg GPA ${stats.avgGpa}). Ask me about admissions, the Student Management System, AI Studio tools, or REST API endpoints!`;
+    reply = `Hi! I'm the **LakshayKhandelwalWeb AI** assistant. Currently we have **${stats.totalStudents} active students** (avg GPA ${stats.avgGpa}). Ask me about admissions, the Student Management System, AI Studio tools, or REST API endpoints!`;
   }
 
   return {
-    provider: 'SparkBot Local Assistant',
+    provider: 'LakshayKhandelwalWeb AI Assistant',
     model: 'campus-rag-fallback',
     mode: 'demo-fallback',
     reply,

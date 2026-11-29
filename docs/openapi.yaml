@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: CampusSpark AI Full-Stack API
+  title: LakshayKhandelwalWeb Full-Stack API
   version: 1.0.0
   description: RESTful APIs for Authentication, Student Management, Tasks, Inquiries, Generative AI, and Diagnostics.
 servers:

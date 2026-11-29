@@ -56,7 +56,7 @@ function createApp() {
   app.get('/api/health', (_req, res) => {
     res.json({
       status: 'ok',
-      app: 'CampusSpark AI',
+      app: 'LakshayKhandelwalWeb',
       dbMode: getDbMode(),
       mongoConnected: isMongoConnected(),
       aiProviders: getConfiguredProviders(),

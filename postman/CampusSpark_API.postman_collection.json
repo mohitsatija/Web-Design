@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "CampusSpark AI REST API",
+    "name": "LakshayKhandelwalWeb REST API",
     "_postman_id": "a7f3c8e2-2026-4d1b-9c31-campusspark",
-    "description": "Complete Postman collection for CampusSpark AI (Auth, Student Management CRUD, Tasks CRUD, Inquiries, Generative AI, and Diagnostics).",
+    "description": "Complete Postman collection for LakshayKhandelwalWeb (Auth, Student Management CRUD, Tasks CRUD, Inquiries, Generative AI, and Diagnostics).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

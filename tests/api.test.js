@@ -38,7 +38,7 @@ test('GET /api/health returns healthy status and security headers', async () => 
   assert.ok(res.headers.get('x-content-type-options'));
   const data = await res.json();
   assert.equal(data.status, 'ok');
-  assert.equal(data.app, 'CampusSpark AI');
+  assert.equal(data.app, 'LakshayKhandelwalWeb');
 });
 
 test('GET /api/diagnostics reports latency metrics and security checks', async () => {

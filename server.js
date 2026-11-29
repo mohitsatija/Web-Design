@@ -20,7 +20,7 @@ if (require.main === module) {
   init()
     .then(() => {
       app.listen(PORT, () => {
-        console.log(`\n🚀 CampusSpark AI running at http://localhost:${PORT}`);
+        console.log(`\n🚀 LakshayKhandelwalWeb running at http://localhost:${PORT}`);
       });
     })
     .catch((err) => {

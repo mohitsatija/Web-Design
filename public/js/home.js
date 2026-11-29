@@ -9,7 +9,7 @@
     { group: 'backend', title: 'JWT Auth & Role Access', desc: 'Register, login, bcrypt password hashing, and role-based session state.', link: '/auth.html', icon: 'bi-shield-lock-fill', color: 'warning' },
     { group: 'backend', title: 'Student Management System', desc: 'Search, filter, sort, GPA/attendance metrics, and CSV export.', link: '/students.html', icon: 'bi-mortarboard-fill', color: 'info' },
     { group: 'ai', title: 'AI Text Generation (Gemini/OpenAI)', desc: 'Prompt-driven AI text generator with tone & length controls.', link: '/ai-studio.html', icon: 'bi-chat-left-text-fill', color: 'primary' },
-    { group: 'ai', title: 'SparkBot College/Business Chatbot', desc: 'Persistent floating AI assistant connected to live campus stats.', link: '#chat', icon: 'bi-robot', color: 'success' },
+    { group: 'ai', title: 'LakshayKhandelwalWeb AI Chatbot', desc: 'Persistent floating AI assistant connected to live campus stats.', link: '#chat', icon: 'bi-robot', color: 'success' },
     { group: 'ai', title: 'AI Blog, Email & Social Content', desc: 'Format-aware copywriter with one-click Markdown export.', link: '/ai-studio.html', icon: 'bi-megaphone-fill', color: 'warning' },
     { group: 'ai', title: 'AI Image Gen & Captioning', desc: 'Generate AI artwork and upload images for AI vision captions.', link: '/ai-studio.html', icon: 'bi-image-fill', color: 'danger' },
     { group: 'devops', title: 'REST APIs & Postman Collection', desc: 'Versioned REST endpoints, interactive API explorer, and Postman JSON.', link: '/docs.html', icon: 'bi-braces-asterisk', color: 'info' },

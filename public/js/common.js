@@ -130,8 +130,8 @@
       <nav class="navbar navbar-expand-lg sticky-top bg-body border-bottom shadow-sm">
         <div class="container">
           <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/index.html">
-            <span class="navbar-brand-mark">CS</span>
-            <span>CampusSpark <span class="text-primary">AI</span></span>
+            <span class="navbar-brand-mark">LK</span>
+            <span>LakshayKhandelwal<span class="text-primary">Web</span></span>
           </a>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavCollapse">
             <span class="navbar-toggler-icon"></span>
@@ -164,7 +164,7 @@
       <footer class="border-top bg-body-tertiary py-4 mt-5">
         <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 small text-secondary">
           <div>
-            <strong class="text-body">CampusSpark AI</strong> — Full-Stack Startup & Student Management Portal (Bootstrap 5 + Express + MongoDB + Generative AI)
+            <strong class="text-body">LakshayKhandelwalWeb</strong> — Full-Stack Startup & Student Management Portal (Bootstrap 5 + Express + MongoDB + Generative AI)
           </div>
           <div class="d-flex gap-3">
             <a href="/students.html" class="text-decoration-none">Students</a>
@@ -185,7 +185,7 @@
     fab.id = 'sparkBotFab';
     fab.className = 'chatbot-fab';
     fab.type = 'button';
-    fab.title = 'Ask SparkBot AI Assistant';
+    fab.title = 'Ask LakshayKhandelwalWeb AI Assistant';
     fab.innerHTML = '<i class="bi bi-chat-dots-fill"></i>';
 
     const panel = document.createElement('div');
@@ -194,7 +194,7 @@
     panel.innerHTML = `
       <div class="chatbot-header d-flex justify-content-between align-items-center">
         <div>
-          <div class="fw-bold"><i class="bi bi-robot me-1"></i>SparkBot AI Assistant</div>
+          <div class="fw-bold"><i class="bi bi-robot me-1"></i>LakshayKhandelwalWeb AI</div>
           <div class="small opacity-75">College & Startup Support Chatbot</div>
         </div>
         <button id="closeChatbotBtn" class="btn btn-sm btn-light bg-transparent text-white border-0" type="button">
@@ -203,7 +203,7 @@
       </div>
       <div id="chatbotMessages" class="chatbot-messages">
         <div class="chat-bubble bot">
-          Hi! I'm <strong>SparkBot</strong>. Ask me about admissions, student GPA stats, AI Studio tools, or REST APIs!
+          Hi! I'm the <strong>LakshayKhandelwalWeb</strong> AI assistant. Ask me about admissions, student GPA stats, AI Studio tools, or REST APIs!
         </div>
       </div>
       <div class="px-2 pb-1 d-flex flex-wrap gap-1">
@@ -212,7 +212,7 @@
         <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-chat-btn" type="button" data-q="Where can I test the REST APIs?">API docs</button>
       </div>
       <form id="chatbotForm" class="p-2 border-top d-flex gap-2">
-        <input id="chatbotInput" type="text" class="form-control form-control-sm" placeholder="Ask SparkBot anything..." required />
+        <input id="chatbotInput" type="text" class="form-control form-control-sm" placeholder="Ask LakshayKhandelwalWeb AI..." required />
         <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-send-fill"></i></button>
       </form>
     `;
@@ -240,7 +240,7 @@
 
       const typing = document.createElement('div');
       typing.className = 'chat-bubble bot fst-italic text-secondary';
-      typing.textContent = 'SparkBot is thinking...';
+      typing.textContent = 'LakshayKhandelwalWeb AI is thinking...';
       msgBox.appendChild(typing);
       msgBox.scrollTop = msgBox.scrollHeight;
 
