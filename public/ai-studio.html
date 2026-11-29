@@ -43,6 +43,11 @@
             <i class="bi bi-eye me-1"></i>Image Captioning
           </button>
         </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="chatbotTabBtn" data-bs-toggle="pill" data-bs-target="#tabChatbot" type="button">
+            <i class="bi bi-robot me-1"></i>AI Chatbot
+          </button>
+        </li>
       </ul>
 
       <div class="tab-content">
@@ -217,6 +222,42 @@
                 <div id="aiCaptionOutput" class="code-output bg-body-tertiary p-3 rounded-3 flex-grow-1">AI image caption and tags will appear here...</div>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- Tab 5: Full-Size AI Chatbot (#10) -->
+        <div class="tab-pane fade" id="tabChatbot">
+          <div class="card glass-card p-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+              <div>
+                <h5 class="fw-bold mb-0"><i class="bi bi-robot text-primary me-2"></i>LakshayKhandelwalWeb AI Chatbot</h5>
+                <div class="small text-secondary">Ask general questions, query live student records, or create tasks right from chat.</div>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span id="studioChatMetaBadge" class="badge text-bg-light border text-dark">Ready</span>
+                <button id="studioChatClearBtn" class="btn btn-sm btn-outline-secondary" type="button">Clear Chat</button>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button class="btn btn-sm btn-outline-primary studio-quick-chat" type="button" data-q="List top GPA students">List top GPA students</button>
+              <button class="btn btn-sm btn-outline-primary studio-quick-chat" type="button" data-q="Show tasks">Show tasks</button>
+              <button class="btn btn-sm btn-outline-primary studio-quick-chat" type="button" data-q="add task: Review AI Studio & Postman docs">Add task via AI</button>
+              <button class="btn btn-sm btn-outline-secondary studio-quick-chat" type="button" data-q="What departments and courses are offered?">Admissions info</button>
+            </div>
+
+            <div id="studioChatMessages" class="bg-body-tertiary rounded-3 p-3 mb-3 d-flex flex-column gap-2 overflow-auto" style="height: 340px;">
+              <div class="chat-bubble bot">
+                Hello! I am the <strong>LakshayKhandelwalWeb AI Chatbot</strong>. Try asking <em>"List top GPA students"</em>, <em>"Show tasks"</em>, <em>"add task: Deploy to Vercel"</em>, or any general question!
+              </div>
+            </div>
+
+            <form id="studioChatForm" class="d-flex gap-2">
+              <input id="studioChatInput" type="text" class="form-control" placeholder="Type your message or command (e.g. List top GPA students)..." required />
+              <button class="btn btn-primary px-4" type="submit">
+                <i class="bi bi-send-fill me-1"></i>Send
+              </button>
+            </form>
           </div>
         </div>
       </div>

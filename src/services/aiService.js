@@ -219,7 +219,66 @@ async function generateContent({ contentType = 'blog', topic, tone = 'profession
 }
 
 async function chatWithAssistant({ message, history = [] }) {
+  const trimmed = String(message || '').trim();
+  const lower = trimmed.toLowerCase();
+
+  // Direct live-database actions (instant, works even without external API keys)
+  const addTaskMatch = trimmed.match(/^(?:add|create)\s+task\s*[:\-]?\s*(.+)$/i);
+  if (addTaskMatch && addTaskMatch[1].trim().length >= 2) {
+    const created = await dataStore.createTask({
+      title: addTaskMatch[1].trim(),
+      category: 'AI Lab',
+      priority: 'Medium',
+    });
+    return {
+      provider: 'LakshayKhandelwalWeb AI Action',
+      model: 'campus-agent-v1',
+      mode: 'live-action',
+      reply: `Done! I added the task **"${created.title}"** to your database. View or manage it on the [Home Sprint Board](/index.html).`,
+    };
+  }
+
+  if (/\b(list|show|my)\s+tasks?\b/i.test(lower)) {
+    const tasks = await dataStore.listTasks();
+    if (!tasks.length) {
+      return {
+        provider: 'LakshayKhandelwalWeb AI Action',
+        model: 'campus-agent-v1',
+        mode: 'live-action',
+        reply: 'You have no tasks right now. Type `add task: Build REST API` to create one!',
+      };
+    }
+    const lines = tasks.slice(0, 6).map((t) => `• ${t.completed ? '✅' : '⬜'} **${t.title}** (${t.category})`);
+    return {
+      provider: 'LakshayKhandelwalWeb AI Action',
+      model: 'campus-agent-v1',
+      mode: 'live-action',
+      reply: `Here are your latest tasks:\n${lines.join('\n')}\n\nManage them on [Home](/index.html).`,
+    };
+  }
+
   const stats = await dataStore.getStudentStats();
+
+  if (/\b(top|highest|best)\s*(gpa|students?)\b/i.test(lower) || /\b(list|show|all)\s+students?\b/i.test(lower) || /\bhonors\b/i.test(lower) || /\bprobation\b/i.test(lower)) {
+    const statusFilter = /\bhonors\b/i.test(lower) ? 'Honors' : /\bprobation\b/i.test(lower) ? 'Probation' : '';
+    const { items } = await dataStore.listStudents({ status: statusFilter, sortBy: 'gpa', order: 'desc', limit: 6 });
+    if (!items.length) {
+      return {
+        provider: 'LakshayKhandelwalWeb AI Action',
+        model: 'campus-agent-v1',
+        mode: 'live-action',
+        reply: 'No matching student records found. Add one on [Students Page](/students.html)!',
+      };
+    }
+    const list = items.map((s) => `• **${s.name}** (${s.rollNumber}) — ${s.department}, GPA **${Number(s.gpa).toFixed(1)}**, ${s.status}`);
+    return {
+      provider: 'LakshayKhandelwalWeb AI Action',
+      model: 'campus-agent-v1',
+      mode: 'live-action',
+      reply: `Found **${items.length}** student(s) (portal avg GPA **${stats.avgGpa}**):\n${list.join('\n')}\n\nOpen [Students Management](/students.html) to edit or export CSV.`,
+    };
+  }
+
   const contextNote = `Live LakshayKhandelwalWeb Portal Stats: ${stats.totalStudents} enrolled students, average GPA ${stats.avgGpa}, average attendance ${stats.avgAttendance}%. Available pages: Home (/index.html), Students CRUD (/students.html), AI Studio (/ai-studio.html), Auth (/auth.html), API Docs (/docs.html), Contact (/contact.html).`;
 
   const systemInstruction = [
@@ -234,27 +293,29 @@ async function chatWithAssistant({ message, history = [] }) {
         .map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.text}`)
         .join('\n')
     : '';
-  const fullPrompt = recentHistory ? `${recentHistory}\nUser: ${message}` : message;
+  const fullPrompt = recentHistory ? `${recentHistory}\nUser: ${trimmed}` : trimmed;
 
   const live = await runTextLLM(fullPrompt, { systemInstruction, temperature: 0.6 });
   if (live && live.text) {
     return { ...live, reply: live.text };
   }
 
-  const lower = message.toLowerCase();
   let reply = '';
-  if (lower.includes('student') || lower.includes('gpa') || lower.includes('record')) {
-    reply = `Right now LakshayKhandelwalWeb tracks **${stats.totalStudents} students** with an average GPA of **${stats.avgGpa}** and **${stats.avgAttendance}%** attendance. Visit [Students Page](/students.html)!`;
+  if (lower.includes('student') || lower.includes('gpa') || lower.includes('stat') || lower.includes('record')) {
+    reply = `Right now LakshayKhandelwalWeb tracks **${stats.totalStudents} students** with an average GPA of **${stats.avgGpa}** and **${stats.avgAttendance}%** attendance. Try asking **"list students"** or visit [Students Page](/students.html)!`;
   } else if (lower.includes('admission') || lower.includes('course') || lower.includes('department')) {
     reply = 'LakshayKhandelwalWeb offers programs in **Computer Science**, **AI & Data Science**, **Information Technology**, **Electronics**, and **Business Tech**. Visit [Contact & Admissions](/contact.html)!';
   } else if (lower.includes('api') || lower.includes('postman') || lower.includes('doc')) {
-    reply = 'All RESTful APIs are documented on [API & Health Docs](/docs.html).';
+    reply = 'All RESTful APIs (`/api/students`, `/api/auth`, `/api/tasks`, `/api/ai/*`) and the Postman collection are on [API & Health Docs](/docs.html).';
+  } else if (lower.includes('login') || lower.includes('auth') || lower.includes('password')) {
+    reply = 'Sign in or register on [Auth Page](/auth.html). Demo accounts: `admin@campusspark.ai` / `Admin@123` or `student@campusspark.ai` / `Student@123`.';
   } else {
-    reply = `Hi! I'm the **LakshayKhandelwalWeb AI** assistant. Currently we have **${stats.totalStudents} active students** (avg GPA ${stats.avgGpa}).`;
+    const cooldown = live?.rateLimitMessage ? `\n\n> ⏳ ${live.rateLimitMessage}` : '';
+    reply = `Hi! I'm the **LakshayKhandelwalWeb AI** assistant. Currently we have **${stats.totalStudents} active students** (avg GPA ${stats.avgGpa}). You can ask me to **list students**, **show tasks**, **add task: ...**, or ask general questions!${cooldown}`;
   }
 
   return {
-    provider: 'LakshayKhandelwalWeb AI Assistant',
+    provider: live?.rateLimitMessage ? 'Public AI Cooldown (Wait ~45s)' : 'LakshayKhandelwalWeb AI Assistant',
     model: 'campus-rag-fallback',
     mode: 'demo-fallback',
     reply,

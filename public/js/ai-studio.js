@@ -303,5 +303,86 @@
         setButtonLoading(capBtn, false, capBtnIdle);
       }
     });
+
+    // 5. Full-size AI Chatbot Tab (#10)
+    const studioChatMsgs = document.getElementById('studioChatMessages');
+    const studioChatInput = document.getElementById('studioChatInput');
+    const studioChatMeta = document.getElementById('studioChatMetaBadge');
+    const studioChatForm = document.getElementById('studioChatForm');
+    const studioChatBtn = studioChatForm.querySelector('button[type="submit"]');
+    const studioChatBtnIdle = studioChatBtn.innerHTML;
+    let studioHistory = [];
+
+    function formatStudioBotText(raw) {
+      return escapeHtml(raw)
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\[([^\]]+)\]\((\/[a-zA-Z0-9._\-/]+)\)/g, '<a href="$2" class="fw-semibold">$1</a>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function appendStudioMsg(role, text) {
+      const div = document.createElement('div');
+      div.className = `chat-bubble ${role}`;
+      if (role === 'bot') {
+        div.innerHTML = formatStudioBotText(text);
+      } else {
+        div.textContent = text;
+      }
+      studioChatMsgs.appendChild(div);
+      studioChatMsgs.scrollTop = studioChatMsgs.scrollHeight;
+    }
+
+    async function sendStudioChat(question) {
+      const q = question.trim();
+      if (!q) return;
+      appendStudioMsg('user', q);
+      studioHistory.push({ role: 'user', text: q });
+      studioChatInput.value = '';
+      setButtonLoading(studioChatBtn, true, studioChatBtnIdle);
+
+      const typing = document.createElement('div');
+      typing.className = 'chat-bubble bot fst-italic text-secondary';
+      typing.textContent = 'Thinking...';
+      studioChatMsgs.appendChild(typing);
+      studioChatMsgs.scrollTop = studioChatMsgs.scrollHeight;
+
+      try {
+        const res = await apiFetch('/api/ai/chat', {
+          method: 'POST',
+          body: JSON.stringify({ message: q, history: studioHistory }),
+        });
+        typing.remove();
+        appendStudioMsg('bot', res.reply);
+        studioHistory.push({ role: 'assistant', text: res.reply });
+        studioChatMeta.textContent = `${res.provider} (${res.mode})`;
+      } catch (err) {
+        typing.remove();
+        appendStudioMsg('bot', `Error: ${err.message}`);
+        showToast(err.message, 'danger');
+      } finally {
+        setButtonLoading(studioChatBtn, false, studioChatBtnIdle);
+      }
+    }
+
+    studioChatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendStudioChat(studioChatInput.value);
+    });
+
+    document.querySelectorAll('.studio-quick-chat').forEach((btn) => {
+      btn.addEventListener('click', () => sendStudioChat(btn.dataset.q));
+    });
+
+    document.getElementById('studioChatClearBtn').addEventListener('click', () => {
+      studioHistory = [];
+      studioChatMsgs.innerHTML =
+        '<div class="chat-bubble bot">Chat cleared. Ask me to <strong>list students</strong>, <strong>show tasks</strong>, <strong>add task: ...</strong>, or ask any question!</div>';
+      studioChatMeta.textContent = 'Ready';
+    });
+
+    if (window.location.hash === '#chatbot') {
+      document.getElementById('chatbotTabBtn')?.click();
+    }
   });
 })();

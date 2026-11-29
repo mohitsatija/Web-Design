@@ -161,11 +161,22 @@ test('AI endpoints (text, chat, content, image generate & caption) respond clean
   const chatRes = await fetch(`${baseUrl}/api/ai/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: 'What are the live student stats?' }),
+    body: JSON.stringify({ message: 'List top GPA students' }),
   });
   assert.equal(chatRes.status, 200);
   const chatData = await chatRes.json();
-  assert.ok(chatData.reply.length > 10);
+  assert.equal(chatData.mode, 'live-action');
+  assert.ok(chatData.reply.includes('GPA'));
+
+  const chatAddTask = await fetch(`${baseUrl}/api/ai/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: 'add task: Chatbot created task' }),
+  });
+  assert.equal(chatAddTask.status, 200);
+  const chatTaskData = await chatAddTask.json();
+  assert.equal(chatTaskData.mode, 'live-action');
+  assert.ok(chatTaskData.reply.includes('Chatbot created task'));
 
   const contentRes = await fetch(`${baseUrl}/api/ai/content`, {
     method: 'POST',

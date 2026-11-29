@@ -207,7 +207,8 @@
         </div>
       </div>
       <div class="px-2 pb-1 d-flex flex-wrap gap-1">
-        <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-chat-btn" type="button" data-q="What are the live student stats?">Student stats</button>
+        <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-chat-btn" type="button" data-q="List top GPA students">Top students</button>
+        <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-chat-btn" type="button" data-q="Show tasks">Tasks</button>
         <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-chat-btn" type="button" data-q="What courses and departments are offered?">Admissions</button>
         <button class="btn btn-sm btn-outline-secondary py-0 px-2 quick-chat-btn" type="button" data-q="Where can I test the REST APIs?">API docs</button>
       </div>
