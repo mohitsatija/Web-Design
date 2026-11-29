@@ -68,11 +68,11 @@ router.post('/image/generate', async (req, res, next) => {
 
 router.post('/image/caption', async (req, res, next) => {
   try {
-    const { imageBase64, mimeType, filename, hint } = req.body || {};
+    const { imageBase64, mimeType, filename, hint, metadata } = req.body || {};
     if (!imageBase64 && !filename) {
       return res.status(400).json({ error: 'Please upload an image to caption.' });
     }
-    const result = await captionImage({ imageBase64, mimeType, filename, hint });
+    const result = await captionImage({ imageBase64, mimeType, filename, hint, metadata });
     return res.json(result);
   } catch (err) {
     return next(err);

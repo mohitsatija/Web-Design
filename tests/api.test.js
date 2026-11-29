@@ -1,4 +1,5 @@
 process.env.FORCE_LOCAL_DB = 'true';
+process.env.DISABLE_PUBLIC_AI = 'true';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');

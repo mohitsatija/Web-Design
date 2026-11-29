@@ -223,10 +223,21 @@
     const msgBox = panel.querySelector('#chatbotMessages');
     const input = panel.querySelector('#chatbotInput');
 
+    function formatBotText(raw) {
+      return escapeHtml(raw)
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\[([^\]]+)\]\((\/[a-zA-Z0-9._\-/]+)\)/g, '<a href="$2" class="fw-semibold">$1</a>')
+        .replace(/\n/g, '<br>');
+    }
+
     function appendMsg(role, text) {
       const div = document.createElement('div');
       div.className = `chat-bubble ${role}`;
-      div.textContent = text;
+      if (role === 'bot') {
+        div.innerHTML = formatBotText(text);
+      } else {
+        div.textContent = text;
+      }
       msgBox.appendChild(div);
       msgBox.scrollTop = msgBox.scrollHeight;
     }

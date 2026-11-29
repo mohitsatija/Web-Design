@@ -14,8 +14,8 @@
         badge.className = 'badge text-bg-success px-3 py-2';
         badge.textContent = 'OpenAI Live + Pollinations';
       } else {
-        badge.className = 'badge text-bg-info px-3 py-2';
-        badge.textContent = 'Smart Local AI + Pollinations Public API';
+        badge.className = 'badge text-bg-success px-3 py-2';
+        badge.textContent = 'Live Public AI Active (Pollinations LLM + Flux)';
       }
     } catch {
       // ignore
@@ -27,24 +27,92 @@
     navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!', 'success'));
   }
 
+  function setButtonLoading(btn, loading, idleHtml) {
+    if (!btn) return;
+    if (loading) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Generating...';
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = idleHtml;
+    }
+  }
+
+  function describeRgb(r, g, b) {
+    if (r > 190 && g > 190 && b > 190) return 'bright white/light tone';
+    if (r < 55 && g < 55 && b < 55) return 'deep dark/charcoal tone';
+    if (Math.abs(r - g) < 20 && Math.abs(g - b) < 20) return 'neutral gray/monochrome';
+    if (r >= g && r >= b) return g > 130 ? 'warm golden/orange' : 'warm red/crimson';
+    if (g >= r && g >= b) return b > 130 ? 'teal/cyan' : 'natural green';
+    return r > 130 ? 'violet/purple' : 'cool blue';
+  }
+
   function handleFileSelection(file) {
     if (!file || !file.type.startsWith('image/')) {
       showToast('Please select a valid image file.', 'warning');
       return;
     }
-    if (file.size > 4 * 1024 * 1024) {
-      showToast('Image must be under 4 MB.', 'warning');
+    if (file.size > 10 * 1024 * 1024) {
+      showToast('Image must be under 10 MB.', 'warning');
       return;
     }
+
     const reader = new FileReader();
     reader.onload = () => {
-      uploadedImage = {
-        dataUrl: reader.result,
-        mimeType: file.type,
-        filename: file.name,
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1024;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        // Extract lightweight pixel stats for intelligent captioning
+        let rSum = 0;
+        let gSum = 0;
+        let bSum = 0;
+        let lumSum = 0;
+        const sampleW = Math.min(64, width);
+        const sampleH = Math.min(64, height);
+        const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
+        const pixels = data.length / 4;
+        for (let i = 0; i < data.length; i += 4) {
+          rSum += data[i];
+          gSum += data[i + 1];
+          bSum += data[i + 2];
+          lumSum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        }
+        const avgR = Math.round(rSum / pixels);
+        const avgG = Math.round(gSum / pixels);
+        const avgB = Math.round(bSum / pixels);
+        const avgLum = lumSum / pixels;
+
+        const orientation = width > height ? 'landscape' : height > width ? 'portrait' : 'square';
+        const brightness = avgLum > 170 ? 'bright' : avgLum < 80 ? 'dark/moody' : 'balanced';
+
+        const compressedUrl = canvas.toDataURL('image/jpeg', 0.85);
+        uploadedImage = {
+          dataUrl: compressedUrl,
+          mimeType: 'image/jpeg',
+          filename: file.name,
+          metadata: {
+            width: img.width,
+            height: img.height,
+            orientation,
+            brightness,
+            dominantColor: describeRgb(avgR, avgG, avgB),
+          },
+        };
+
+        document.getElementById('captionPreviewImg').src = compressedUrl;
+        document.getElementById('captionPreviewBox').classList.remove('d-none');
       };
-      document.getElementById('captionPreviewImg').src = reader.result;
-      document.getElementById('captionPreviewBox').classList.remove('d-none');
+      img.src = reader.result;
     };
     reader.readAsDataURL(file);
   }
@@ -53,16 +121,25 @@
     loadProviderStatus();
 
     // 1. Text Generation (#9)
-    document.getElementById('aiTextForm').addEventListener('submit', async (e) => {
+    const textForm = document.getElementById('aiTextForm');
+    const textBtn = textForm.querySelector('button[type="submit"]');
+    const textBtnIdle = textBtn.innerHTML;
+    textForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const promptVal = document.getElementById('textPrompt').value.trim();
+      if (promptVal.length < 2) {
+        showToast('Please enter a prompt (at least 2 characters).', 'warning');
+        return;
+      }
       const out = document.getElementById('aiTextOutput');
       const badge = document.getElementById('textMetaBadge');
-      out.textContent = 'Generating response...';
+      out.textContent = 'Generating AI response...';
+      setButtonLoading(textBtn, true, textBtnIdle);
       try {
         const res = await apiFetch('/api/ai/text', {
           method: 'POST',
           body: JSON.stringify({
-            prompt: document.getElementById('textPrompt').value,
+            prompt: promptVal,
             tone: document.getElementById('textTone').value,
             maxLength: document.getElementById('textLength').value,
           }),
@@ -72,24 +149,35 @@
       } catch (err) {
         out.textContent = err.message;
         showToast(err.message, 'danger');
+      } finally {
+        setButtonLoading(textBtn, false, textBtnIdle);
       }
     });
     document.getElementById('copyTextBtn').addEventListener('click', () => copyOutput('aiTextOutput'));
 
     // 2. Content Generation (#11)
-    document.getElementById('aiContentForm').addEventListener('submit', async (e) => {
+    const contentForm = document.getElementById('aiContentForm');
+    const contentBtn = contentForm.querySelector('button[type="submit"]');
+    const contentBtnIdle = contentBtn.innerHTML;
+    contentForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const topicVal = document.getElementById('contentTopic').value.trim();
+      if (topicVal.length < 2) {
+        showToast('Please enter a topic.', 'warning');
+        return;
+      }
       const out = document.getElementById('aiContentOutput');
       const badge = document.getElementById('contentMetaBadge');
       out.textContent = 'Drafting content...';
+      setButtonLoading(contentBtn, true, contentBtnIdle);
       try {
         const res = await apiFetch('/api/ai/content', {
           method: 'POST',
           body: JSON.stringify({
             contentType: document.getElementById('contentType').value,
-            topic: document.getElementById('contentTopic').value,
+            topic: topicVal,
             tone: document.getElementById('contentTone').value,
-            audience: document.getElementById('contentAudience').value,
+            audience: document.getElementById('contentAudience').value.trim() || 'general readers',
           }),
         });
         out.textContent = res.output;
@@ -97,6 +185,8 @@
       } catch (err) {
         out.textContent = err.message;
         showToast(err.message, 'danger');
+      } finally {
+        setButtonLoading(contentBtn, false, contentBtnIdle);
       }
     });
     document.getElementById('copyContentBtn').addEventListener('click', () => copyOutput('aiContentOutput'));
@@ -112,24 +202,34 @@
     });
 
     // 3. AI Image Generator (#12)
-    document.getElementById('aiImgGenForm').addEventListener('submit', async (e) => {
+    const imgForm = document.getElementById('aiImgGenForm');
+    const imgBtn = imgForm.querySelector('button[type="submit"]');
+    const imgBtnIdle = imgBtn.innerHTML;
+    imgForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const imgPromptVal = document.getElementById('imgPrompt').value.trim();
+      if (imgPromptVal.length < 2) {
+        showToast('Please describe the image you want to generate.', 'warning');
+        return;
+      }
       const stage = document.getElementById('imgGenStage');
       const badge = document.getElementById('imgGenMetaBadge');
       const dl = document.getElementById('downloadImgLink');
-      stage.innerHTML = '<div class="spinner-border text-primary" role="status"></div><span class="ms-2">Generating AI image...</span>';
+      stage.innerHTML = '<div class="spinner-border text-primary" role="status"></div><span class="ms-2">Generating AI image (may take a few seconds)...</span>';
       dl.classList.add('d-none');
+      setButtonLoading(imgBtn, true, imgBtnIdle);
 
       try {
         const res = await apiFetch('/api/ai/image/generate', {
           method: 'POST',
           body: JSON.stringify({
-            prompt: document.getElementById('imgPrompt').value,
+            prompt: imgPromptVal,
             style: document.getElementById('imgStyle').value,
           }),
         });
         badge.textContent = `${res.provider} (${res.model})`;
         dl.href = res.imageUrl;
+        dl.setAttribute('download', 'ai-generated-image.jpg');
         dl.classList.remove('d-none');
 
         const img = new Image();
@@ -140,16 +240,16 @@
           stage.appendChild(img);
         };
         img.onerror = () => {
-          // Graceful offline SVG fallback if external image host is unreachable
           stage.innerHTML = `
             <div class="p-4 text-center">
-              <div class="alert alert-info mb-2">Public AI image URL generated, but external image host is unreachable offline.</div>
-              <code class="small">${escapeHtml(res.imageUrl)}</code>
+              <div class="alert alert-warning mb-2">Could not load generated image directly. Try opening the link above.</div>
             </div>`;
         };
         img.src = res.imageUrl;
       } catch (err) {
         stage.innerHTML = `<div class="text-danger">${escapeHtml(err.message)}</div>`;
+      } finally {
+        setButtonLoading(imgBtn, false, imgBtnIdle);
       }
     });
 
@@ -170,7 +270,10 @@
     });
     fileInput.addEventListener('change', () => handleFileSelection(fileInput.files[0]));
 
-    document.getElementById('aiImgCapForm').addEventListener('submit', async (e) => {
+    const capForm = document.getElementById('aiImgCapForm');
+    const capBtn = capForm.querySelector('button[type="submit"]');
+    const capBtnIdle = capBtn.innerHTML;
+    capForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!uploadedImage) {
         showToast('Please select or drop an image first.', 'warning');
@@ -179,6 +282,7 @@
       const out = document.getElementById('aiCaptionOutput');
       const badge = document.getElementById('imgCapMetaBadge');
       out.textContent = 'Analyzing image...';
+      setButtonLoading(capBtn, true, capBtnIdle);
       try {
         const res = await apiFetch('/api/ai/image/caption', {
           method: 'POST',
@@ -186,7 +290,8 @@
             imageBase64: uploadedImage.dataUrl,
             mimeType: uploadedImage.mimeType,
             filename: uploadedImage.filename,
-            hint: document.getElementById('captionHint').value,
+            hint: document.getElementById('captionHint').value.trim(),
+            metadata: uploadedImage.metadata,
           }),
         });
         out.textContent = res.caption;
@@ -194,6 +299,8 @@
       } catch (err) {
         out.textContent = err.message;
         showToast(err.message, 'danger');
+      } finally {
+        setButtonLoading(capBtn, false, capBtnIdle);
       }
     });
   });
