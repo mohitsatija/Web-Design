@@ -34,4 +34,16 @@ router.post('/', async (req, res, next) => {
   }
 });
 
+router.delete('/:id', async (req, res, next) => {
+  try {
+    const removed = await dataStore.deleteInquiry(req.params.id);
+    if (!removed) {
+      return res.status(404).json({ error: 'Inquiry not found.' });
+    }
+    return res.json({ message: 'Inquiry removed.', id: req.params.id });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 module.exports = router;

@@ -1,6 +1,6 @@
-# LakshayKhandelwalWeb — All-in-One Full-Stack Web Application
+# MohitSatijaWeb — All-in-One Full-Stack Web Application
 
-A unified, production-ready Full-Stack AI Web Application integrating responsive Bootstrap 5 UI, interactive JavaScript DOM manipulation, multi-page navigation & form validation, Node.js/Express RESTful APIs, MongoDB persistence, JWT authentication, Student Management System, Generative AI Studio (Text, Content, Images & Chatbot), Postman/OpenAPI documentation, automated testing, security hardening, and cloud deployment configurations.
+Built by **Mohit Satija** — a unified, production-ready Full-Stack AI Web Application integrating responsive Bootstrap 5.3 UI, interactive JavaScript DOM manipulation, multi-page navigation & form validation, Node.js/Express RESTful APIs, MongoDB persistence, JWT + Role-Based authentication, Student Management System with AI Advisor, Generative AI Studio (Text, Content, Images, Vision Captioning & Chatbot), Postman/OpenAPI documentation, automated testing, security hardening, and cloud deployment configurations.
 
 ## Quick Start
 
@@ -21,7 +21,7 @@ Open `http://localhost:5000` in your browser.
 3. **Multi-Page Website & Form Validation** — Shared responsive navbar across `index.html`, `students.html`, `ai-studio.html`, `auth.html`, `contact.html`, and `docs.html`.
 4. **CRUD Web App & Student Management System (`/students.html`)** — Create, search, filter, sort, update, delete, and CSV-export student records backed by Mongoose + MongoDB (`src/models/Student.js`) plus a live Sprint Task Board (`/api/tasks`).
 5. **User Authentication & Authorization (`/auth.html`)** — Registration, Login, `bcryptjs` hashing, JWT tokens, and role-based middleware (`src/middleware/auth.js`).
-6. **RESTful APIs + Postman + OpenAPI (`/docs.html`)** — Versioned `/api/v1/*` and `/api/*` endpoints, `postman/CampusSpark_API.postman_collection.json`, and `docs/openapi.yaml`.
+6. **RESTful APIs + Postman + OpenAPI (`/docs.html`)** — Versioned `/api/v1/*` and `/api/*` endpoints, `postman/MohitSatijaWeb_API.postman_collection.json`, and `docs/openapi.yaml`.
 7. **Generative AI Suite (`/ai-studio.html` & Global Chatbot)**:
    - **AI Text Generator (`/api/ai/text`)** — Google Gemini / OpenAI integration with fallback.
    - **SparkBot AI Chatbot** — Floating assistant on every page wired to live campus telemetry (`/api/ai/chat`).
@@ -35,7 +35,8 @@ Open `http://localhost:5000` in your browser.
 npm test
 ```
 
-## Cloud Deployment (GitHub + Vercel / Render)
+## Cloud Deployment (GitHub + Vercel / Render / Netlify)
 
 - **Vercel:** Push this repo to GitHub and import into Vercel (`vercel.json` is preconfigured). Add `MONGO_URI`, `JWT_SECRET`, and `GEMINI_API_KEY` in Vercel Environment Variables.
 - **Render:** Connect the GitHub repo to Render (`render.yaml` is preconfigured) and set `MONGO_URI` + `GEMINI_API_KEY`.
+- **Netlify:** Connect the GitHub repo to Netlify (`netlify.toml` + `netlify/functions/api.js` are preconfigured) and set `MONGO_URI`, `JWT_SECRET`, and `GEMINI_API_KEY` in Netlify Environment Variables.

@@ -39,9 +39,11 @@ test('GET /api/health returns healthy status and security headers', async () => 
   assert.equal(res.status, 200);
   assert.ok(res.headers.get('x-response-time'));
   assert.ok(res.headers.get('x-content-type-options'));
+  const csp = res.headers.get('content-security-policy') || '';
+  assert.ok(!csp.includes('upgrade-insecure-requests'), 'CSP should not force HTTPS upgrade on HTTP localhost');
   const data = await res.json();
   assert.equal(data.status, 'ok');
-  assert.equal(data.app, 'LakshayKhandelwalWeb');
+  assert.equal(data.app, 'MohitSatijaWeb');
 });
 
 test('GET /api/diagnostics reports latency metrics and security checks', async () => {
@@ -53,13 +55,13 @@ test('GET /api/diagnostics reports latency metrics and security checks', async (
   assert.ok(data.securityChecks.length >= 4);
 });
 
-test('Auth register, login, and /me verification work with JWT', async () => {
-  const uniqueEmail = `user_${Date.now()}@campusspark.edu`;
+test('Auth register, login, /me, and RBAC (/users) work with JWT', async () => {
+  const uniqueEmail = `user_${Date.now()}@mohitsatija.edu`;
   const regRes = await fetch(`${baseUrl}/api/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      name: 'Test Student',
+      name: 'Mohit Satija Tester',
       email: uniqueEmail,
       password: 'Password123!',
       role: 'student',
@@ -75,6 +77,25 @@ test('Auth register, login, and /me verification work with JWT', async () => {
   assert.equal(meRes.status, 200);
   const meData = await meRes.json();
   assert.equal(meData.user.email, uniqueEmail);
+
+  // Student role should be forbidden from admin/faculty /users endpoint
+  const studentUsersRes = await fetch(`${baseUrl}/api/auth/users`, {
+    headers: { Authorization: `Bearer ${regData.token}` },
+  });
+  assert.equal(studentUsersRes.status, 403);
+
+  // Admin login should succeed and access /users
+  const adminLoginRes = await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'admin@mohitsatija.dev', password: 'Admin@123' }),
+  });
+  assert.equal(adminLoginRes.status, 200);
+  const adminData = await adminLoginRes.json();
+  const adminUsersRes = await fetch(`${baseUrl}/api/auth/users`, {
+    headers: { Authorization: `Bearer ${adminData.token}` },
+  });
+  assert.equal(adminUsersRes.status, 200);
 
   const badRes = await fetch(`${baseUrl}/api/auth/me`);
   assert.equal(badRes.status, 401);
@@ -95,7 +116,7 @@ test('Students full CRUD lifecycle and validation', async () => {
     body: JSON.stringify({
       rollNumber: roll,
       name: 'Integration Tester',
-      email: 'int@campusspark.edu',
+      email: 'int@mohitsatija.edu',
       department: 'Computer Science',
       semester: 5,
       gpa: 9.3,
@@ -148,6 +169,14 @@ test('Tasks CRUD and Contact inquiry submission work', async () => {
     }),
   });
   assert.equal(inqRes.status, 201);
+  const { inquiry } = await inqRes.json();
+
+  const delInqRes = await fetch(`${baseUrl}/api/inquiries/${inquiry._id}`, { method: 'DELETE' });
+  assert.equal(delInqRes.status, 200);
+
+  // Verify v1 versioned alias works
+  const v1Res = await fetch(`${baseUrl}/api/v1/students`);
+  assert.equal(v1Res.status, 200);
 });
 
 test('AI endpoints (text, chat, content, image generate & caption) respond cleanly', async () => {
@@ -200,7 +229,7 @@ test('AI endpoints (text, chat, content, image generate & caption) respond clean
   const contentRes = await fetch(`${baseUrl}/api/ai/content`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ contentType: 'social', topic: 'CampusSpark Launch' }),
+    body: JSON.stringify({ contentType: 'social', topic: 'MohitSatijaWeb Launch' }),
   });
   assert.equal(contentRes.status, 200);
 

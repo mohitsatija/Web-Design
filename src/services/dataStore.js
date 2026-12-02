@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
+const mongoose = require('mongoose');
 const { isMongoConnected } = require('../config/db');
 const User = require('../models/User');
 const Student = require('../models/Student');
@@ -11,22 +12,28 @@ const Inquiry = require('../models/Inquiry');
 const DATA_DIR = path.join(__dirname, '..', '..', 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 
+const ALLOWED_STUDENT_SORT_FIELDS = new Set(['createdAt', 'gpa', 'name', 'attendance', 'semester', 'rollNumber']);
+
+function isValidObjectId(id) {
+  return mongoose.isValidObjectId(id);
+}
+
 const SEED_STUDENTS = [
   {
     rollNumber: 'CS2026-001',
-    name: 'Aarav Sharma',
-    email: 'aarav.sharma@campusspark.edu',
+    name: 'Mohit Satija',
+    email: 'mohit.satija@mohitsatija.edu',
     department: 'Computer Science',
     semester: 6,
-    gpa: 9.2,
-    attendance: 94,
+    gpa: 9.4,
+    attendance: 96,
     status: 'Honors',
-    skills: ['Node.js', 'React', 'MongoDB'],
+    skills: ['Node.js', 'Express.js', 'MongoDB', 'Gemini AI'],
   },
   {
     rollNumber: 'AI2026-014',
     name: 'Priya Nair',
-    email: 'priya.nair@campusspark.edu',
+    email: 'priya.nair@mohitsatija.edu',
     department: 'AI & Data Science',
     semester: 4,
     gpa: 8.9,
@@ -37,7 +44,7 @@ const SEED_STUDENTS = [
   {
     rollNumber: 'IT2026-023',
     name: 'Rohan Verma',
-    email: 'rohan.verma@campusspark.edu',
+    email: 'rohan.verma@mohitsatija.edu',
     department: 'Information Technology',
     semester: 5,
     gpa: 7.8,
@@ -48,7 +55,7 @@ const SEED_STUDENTS = [
   {
     rollNumber: 'BT2026-009',
     name: 'Meera Kapoor',
-    email: 'meera.kapoor@campusspark.edu',
+    email: 'meera.kapoor@mohitsatija.edu',
     department: 'Business Tech',
     semester: 3,
     gpa: 8.4,
@@ -59,7 +66,7 @@ const SEED_STUDENTS = [
   {
     rollNumber: 'EC2026-041',
     name: 'Kabir Mehta',
-    email: 'kabir.mehta@campusspark.edu',
+    email: 'kabir.mehta@mohitsatija.edu',
     department: 'Electronics',
     semester: 7,
     gpa: 6.4,
@@ -76,7 +83,7 @@ const SEED_TASKS = [
     priority: 'High',
     completed: false,
     dueDate: '2026-12-05',
-    ownerEmail: 'admin@campusspark.ai',
+    ownerEmail: 'admin@mohitsatija.dev',
   },
   {
     title: 'Verify Postman REST Collection',
@@ -84,7 +91,7 @@ const SEED_TASKS = [
     priority: 'Medium',
     completed: true,
     dueDate: '2026-12-01',
-    ownerEmail: 'admin@campusspark.ai',
+    ownerEmail: 'admin@mohitsatija.dev',
   },
   {
     title: 'Prepare Startup Pitch Deck Copy',
@@ -92,7 +99,7 @@ const SEED_TASKS = [
     priority: 'Medium',
     completed: false,
     dueDate: '2026-12-10',
-    ownerEmail: 'student@campusspark.ai',
+    ownerEmail: 'student@mohitsatija.dev',
   },
 ];
 
@@ -110,8 +117,8 @@ function buildInitialState() {
     users: [
       {
         _id: makeId(),
-        name: 'Campus Admin',
-        email: 'admin@campusspark.ai',
+        name: 'Mohit Satija (Admin)',
+        email: 'admin@mohitsatija.dev',
         passwordHash: adminHash,
         role: 'admin',
         createdAt: now,
@@ -120,7 +127,7 @@ function buildInitialState() {
       {
         _id: makeId(),
         name: 'Demo Student',
-        email: 'student@campusspark.ai',
+        email: 'student@mohitsatija.dev',
         passwordHash: studentHash,
         role: 'student',
         createdAt: now,
@@ -167,8 +174,8 @@ async function seedDatabaseIfEmpty() {
     const adminHash = await bcrypt.hash('Admin@123', 10);
     const studentHash = await bcrypt.hash('Student@123', 10);
     await User.insertMany([
-      { name: 'Campus Admin', email: 'admin@campusspark.ai', passwordHash: adminHash, role: 'admin' },
-      { name: 'Demo Student', email: 'student@campusspark.ai', passwordHash: studentHash, role: 'student' },
+      { name: 'Mohit Satija (Admin)', email: 'admin@mohitsatija.dev', passwordHash: adminHash, role: 'admin' },
+      { name: 'Demo Student', email: 'student@mohitsatija.dev', passwordHash: studentHash, role: 'student' },
     ]);
   }
   const studentCount = await Student.countDocuments();
@@ -194,6 +201,7 @@ const dataStore = {
 
   async findUserById(id) {
     if (isMongoConnected()) {
+      if (!isValidObjectId(id)) return null;
       return User.findById(id).select('-passwordHash').lean();
     }
     const state = loadLocalState();
@@ -201,6 +209,14 @@ const dataStore = {
     if (!user) return null;
     const { passwordHash, ...safe } = user;
     return safe;
+  },
+
+  async listUsers() {
+    if (isMongoConnected()) {
+      return User.find().select('-passwordHash').sort({ createdAt: -1 }).lean();
+    }
+    const state = loadLocalState();
+    return state.users.map(({ passwordHash, ...safe }) => safe);
   },
 
   async createUser({ name, email, passwordHash, role = 'student' }) {
@@ -226,6 +242,7 @@ const dataStore = {
   async listStudents({ q = '', department = '', status = '', sortBy = 'createdAt', order = 'desc', page = 1, limit = 50 } = {}) {
     const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 100);
     const safePage = Math.max(Number(page) || 1, 1);
+    const safeSortBy = ALLOWED_STUDENT_SORT_FIELDS.has(sortBy) ? sortBy : 'createdAt';
 
     if (isMongoConnected()) {
       const filter = {};
@@ -235,7 +252,7 @@ const dataStore = {
         const regex = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
         filter.$or = [{ name: regex }, { rollNumber: regex }, { email: regex }, { department: regex }];
       }
-      const sortObj = { [sortBy]: order === 'asc' ? 1 : -1 };
+      const sortObj = { [safeSortBy]: order === 'asc' ? 1 : -1 };
       const [items, total] = await Promise.all([
         Student.find(filter)
           .sort(sortObj)
@@ -266,8 +283,8 @@ const dataStore = {
       );
     }
     items.sort((a, b) => {
-      const av = a[sortBy];
-      const bv = b[sortBy];
+      const av = a[safeSortBy];
+      const bv = b[safeSortBy];
       if (av === bv) return 0;
       const cmp = av > bv ? 1 : -1;
       return order === 'asc' ? cmp : -cmp;
@@ -295,6 +312,7 @@ const dataStore = {
 
   async findStudentById(id) {
     if (isMongoConnected()) {
+      if (!isValidObjectId(id)) return null;
       return Student.findById(id).lean();
     }
     const state = loadLocalState();
@@ -354,6 +372,7 @@ const dataStore = {
     }
 
     if (isMongoConnected()) {
+      if (!isValidObjectId(id)) return null;
       return Student.findByIdAndUpdate(id, clean, { new: true, runValidators: true }).lean();
     }
     const state = loadLocalState();
@@ -366,6 +385,7 @@ const dataStore = {
 
   async deleteStudent(id) {
     if (isMongoConnected()) {
+      if (!isValidObjectId(id)) return null;
       return Student.findByIdAndDelete(id).lean();
     }
     const state = loadLocalState();
@@ -397,7 +417,7 @@ const dataStore = {
       priority: 'Medium',
       category: 'Coursework',
       dueDate: '',
-      ownerEmail: 'guest@campusspark.ai',
+      ownerEmail: 'guest@mohitsatija.dev',
       ...payload,
       createdAt: now,
       updatedAt: now,
@@ -409,6 +429,7 @@ const dataStore = {
 
   async updateTask(id, updates) {
     if (isMongoConnected()) {
+      if (!isValidObjectId(id)) return null;
       return Task.findByIdAndUpdate(id, updates, { new: true, runValidators: true }).lean();
     }
     const state = loadLocalState();
@@ -421,6 +442,7 @@ const dataStore = {
 
   async deleteTask(id) {
     if (isMongoConnected()) {
+      if (!isValidObjectId(id)) return null;
       return Task.findByIdAndDelete(id).lean();
     }
     const state = loadLocalState();
@@ -450,6 +472,19 @@ const dataStore = {
     state.inquiries.unshift(entry);
     saveLocalState();
     return entry;
+  },
+
+  async deleteInquiry(id) {
+    if (isMongoConnected()) {
+      if (!isValidObjectId(id)) return null;
+      return Inquiry.findByIdAndDelete(id).lean();
+    }
+    const state = loadLocalState();
+    const idx = state.inquiries.findIndex((i) => i._id === id);
+    if (idx === -1) return null;
+    const [removed] = state.inquiries.splice(idx, 1);
+    saveLocalState();
+    return removed;
   },
 };
 

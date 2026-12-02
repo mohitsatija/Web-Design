@@ -1,7 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const { dataStore } = require('../services/dataStore');
-const { signToken, requireAuth } = require('../middleware/auth');
+const { signToken, requireAuth, requireRole } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -88,6 +88,15 @@ router.get('/me', requireAuth, async (req, res, next) => {
       return res.status(404).json({ error: 'User not found.' });
     }
     return res.json({ user });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/users', requireAuth, requireRole('admin', 'faculty'), async (_req, res, next) => {
+  try {
+    const users = await dataStore.listUsers();
+    return res.json({ items: users, total: users.length });
   } catch (err) {
     return next(err);
   }

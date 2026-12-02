@@ -1,7 +1,8 @@
 {
-  "name": "campusspark-ai",
+  "name": "mohitsatija-web",
   "version": "1.0.0",
-  "description": "All-in-One AI-Enabled Full Stack Startup & Student Management Web Application",
+  "description": "MohitSatijaWeb — All-in-One AI-Enabled Full Stack Startup & Student Management Web Application by Mohit Satija",
+  "author": "Mohit Satija",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

@@ -1,29 +1,29 @@
 (function () {
-  const { apiFetch, showToast, escapeHtml } = window.CampusSpark;
+  const { apiFetch, showToast, escapeHtml, renderMarkdown } = window.CampusSpark;
   let uploadedImage = null;
+  const generatedImagesHistory = [];
 
   async function loadProviderStatus() {
     try {
       const data = await apiFetch('/api/ai/status');
       const p = data.providers || {};
       const badge = document.getElementById('aiProviderBadge');
-      if (p.gemini) {
-        badge.className = 'badge text-bg-success px-3 py-2';
-        badge.textContent = 'Google Gemini Live + Pollinations';
-      } else if (p.openai) {
-        badge.className = 'badge text-bg-success px-3 py-2';
-        badge.textContent = 'OpenAI Live + Pollinations';
-      } else {
-        badge.className = 'badge text-bg-success px-3 py-2';
-        badge.textContent = 'Live Public AI Active (Pollinations LLM + Flux)';
-      }
+      const active = [];
+      if (p.gemini) active.push('Gemini Live');
+      if (p.openai) active.push('OpenAI Live');
+      if (p.huggingface) active.push('Hugging Face Vision');
+      badge.className = 'badge rounded-pill text-bg-success px-3 py-2';
+      badge.textContent = active.length
+        ? `${active.join(' + ')} + Pollinations`
+        : 'Live Public AI Active (Pollinations LLM + Flux)';
     } catch {
       // ignore
     }
   }
 
   function copyOutput(elId) {
-    const text = document.getElementById(elId).textContent;
+    const el = document.getElementById(elId);
+    const text = el.dataset.raw || el.textContent;
     navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!', 'success'));
   }
 
@@ -121,6 +121,12 @@
     loadProviderStatus();
 
     // 1. Text Generation (#9)
+    document.querySelectorAll('.text-preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('textPrompt').value = btn.dataset.prompt;
+      });
+    });
+
     const textForm = document.getElementById('aiTextForm');
     const textBtn = textForm.querySelector('button[type="submit"]');
     const textBtnIdle = textBtn.innerHTML;
@@ -133,7 +139,7 @@
       }
       const out = document.getElementById('aiTextOutput');
       const badge = document.getElementById('textMetaBadge');
-      out.textContent = 'Generating AI response...';
+      out.innerHTML = '<span class="text-secondary fst-italic">Generating AI response...</span>';
       setButtonLoading(textBtn, true, textBtnIdle);
       try {
         const res = await apiFetch('/api/ai/text', {
@@ -144,7 +150,8 @@
             maxLength: document.getElementById('textLength').value,
           }),
         });
-        out.textContent = res.output;
+        out.dataset.raw = res.output;
+        out.innerHTML = renderMarkdown(res.output);
         badge.textContent = `${res.provider} (${res.mode})`;
       } catch (err) {
         out.textContent = err.message;
@@ -156,6 +163,13 @@
     document.getElementById('copyTextBtn').addEventListener('click', () => copyOutput('aiTextOutput'));
 
     // 2. Content Generation (#11)
+    document.querySelectorAll('.content-preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('contentType').value = btn.dataset.type;
+        document.getElementById('contentTopic').value = btn.dataset.topic;
+      });
+    });
+
     const contentForm = document.getElementById('aiContentForm');
     const contentBtn = contentForm.querySelector('button[type="submit"]');
     const contentBtnIdle = contentBtn.innerHTML;
@@ -168,7 +182,7 @@
       }
       const out = document.getElementById('aiContentOutput');
       const badge = document.getElementById('contentMetaBadge');
-      out.textContent = 'Drafting content...';
+      out.innerHTML = '<span class="text-secondary fst-italic">Drafting content...</span>';
       setButtonLoading(contentBtn, true, contentBtnIdle);
       try {
         const res = await apiFetch('/api/ai/content', {
@@ -180,7 +194,8 @@
             audience: document.getElementById('contentAudience').value.trim() || 'general readers',
           }),
         });
-        out.textContent = res.output;
+        out.dataset.raw = res.output;
+        out.innerHTML = renderMarkdown(res.output);
         badge.textContent = `${res.contentType.toUpperCase()} • ${res.provider}`;
       } catch (err) {
         out.textContent = err.message;
@@ -191,20 +206,76 @@
     });
     document.getElementById('copyContentBtn').addEventListener('click', () => copyOutput('aiContentOutput'));
     document.getElementById('downloadContentBtn').addEventListener('click', () => {
-      const text = document.getElementById('aiContentOutput').textContent;
+      const out = document.getElementById('aiContentOutput');
+      const text = out.dataset.raw || out.textContent;
       const blob = new Blob([text], { type: 'text/markdown;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'generated-content.md';
+      a.download = 'mohitsatijaweb-content.md';
       a.click();
       URL.revokeObjectURL(url);
     });
 
     // 3. AI Image Generator (#12)
+    document.querySelectorAll('.img-preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('imgPrompt').value = btn.dataset.prompt;
+      });
+    });
+
     const imgForm = document.getElementById('aiImgGenForm');
     const imgBtn = imgForm.querySelector('button[type="submit"]');
     const imgBtnIdle = imgBtn.innerHTML;
+    function displayGeneratedImage(url, promptText, metaText) {
+      const stage = document.getElementById('imgGenStage');
+      const badge = document.getElementById('imgGenMetaBadge');
+      const dl = document.getElementById('downloadImgLink');
+      badge.textContent = metaText;
+      dl.href = url;
+      dl.setAttribute('download', 'mohitsatijaweb-ai-image.png');
+      dl.classList.remove('d-none');
+
+      const img = new Image();
+      img.className = 'img-fluid rounded-3 shadow-sm';
+      img.style.maxHeight = '420px';
+      img.alt = promptText;
+      img.onload = () => {
+        stage.innerHTML = '';
+        stage.appendChild(img);
+      };
+      img.onerror = () => {
+        stage.innerHTML = `
+          <div class="p-4 text-center">
+            <div class="alert alert-warning mb-2">Could not load generated image directly. Try opening the link above.</div>
+          </div>`;
+      };
+      img.src = url;
+    }
+
+    function renderImgHistory() {
+      const strip = document.getElementById('imgHistoryStrip');
+      if (!generatedImagesHistory.length) {
+        strip.classList.add('d-none');
+        return;
+      }
+      strip.classList.remove('d-none');
+      strip.innerHTML = generatedImagesHistory
+        .map(
+          (item, i) => `
+          <button type="button" class="btn p-0 border rounded-3 overflow-hidden flex-shrink-0 img-hist-thumb" data-idx="${i}" title="${escapeHtml(item.prompt)}" style="width:64px;height:64px;">
+            <img src="${item.url}" alt="Generated thumbnail" style="width:100%;height:100%;object-fit:cover;" />
+          </button>`
+        )
+        .join('');
+      strip.querySelectorAll('.img-hist-thumb').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = generatedImagesHistory[Number(btn.dataset.idx)];
+          if (item) displayGeneratedImage(item.url, item.prompt, item.meta);
+        });
+      });
+    }
+
     imgForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const imgPromptVal = document.getElementById('imgPrompt').value.trim();
@@ -213,9 +284,8 @@
         return;
       }
       const stage = document.getElementById('imgGenStage');
-      const badge = document.getElementById('imgGenMetaBadge');
       const dl = document.getElementById('downloadImgLink');
-      stage.innerHTML = '<div class="spinner-border text-primary" role="status"></div><span class="ms-2">Generating AI image (may take a few seconds)...</span>';
+      stage.innerHTML = '<div class="spinner-border text-primary" role="status"></div><span class="ms-2 mt-2 small text-secondary">Generating AI image (may take a few seconds)...</span>';
       dl.classList.add('d-none');
       setButtonLoading(imgBtn, true, imgBtnIdle);
 
@@ -225,27 +295,14 @@
           body: JSON.stringify({
             prompt: imgPromptVal,
             style: document.getElementById('imgStyle').value,
+            size: document.getElementById('imgSize')?.value || '1024x1024',
           }),
         });
-        badge.textContent = `${res.provider} (${res.model})`;
-        dl.href = res.imageUrl;
-        dl.setAttribute('download', 'ai-generated-image.jpg');
-        dl.classList.remove('d-none');
-
-        const img = new Image();
-        img.className = 'img-fluid rounded-3 shadow-sm';
-        img.alt = res.prompt;
-        img.onload = () => {
-          stage.innerHTML = '';
-          stage.appendChild(img);
-        };
-        img.onerror = () => {
-          stage.innerHTML = `
-            <div class="p-4 text-center">
-              <div class="alert alert-warning mb-2">Could not load generated image directly. Try opening the link above.</div>
-            </div>`;
-        };
-        img.src = res.imageUrl;
+        const metaText = `${res.provider} (${res.model})`;
+        displayGeneratedImage(res.imageUrl, res.prompt, metaText);
+        generatedImagesHistory.unshift({ url: res.imageUrl, prompt: res.prompt, meta: metaText });
+        if (generatedImagesHistory.length > 6) generatedImagesHistory.pop();
+        renderImgHistory();
       } catch (err) {
         stage.innerHTML = `<div class="text-danger">${escapeHtml(err.message)}</div>`;
       } finally {
@@ -294,7 +351,8 @@
             metadata: uploadedImage.metadata,
           }),
         });
-        out.textContent = res.caption;
+        out.dataset.raw = res.caption;
+        out.innerHTML = renderMarkdown(res.caption);
         badge.textContent = `${res.provider} (${res.mode})`;
       } catch (err) {
         out.textContent = err.message;
@@ -313,19 +371,11 @@
     const studioChatBtnIdle = studioChatBtn.innerHTML;
     let studioHistory = [];
 
-    function formatStudioBotText(raw) {
-      return escapeHtml(raw)
-        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-        .replace(/`([^`]+)`/g, '<code>$1</code>')
-        .replace(/\[([^\]]+)\]\((\/[a-zA-Z0-9._\-/]+)\)/g, '<a href="$2" class="fw-semibold">$1</a>')
-        .replace(/\n/g, '<br>');
-    }
-
     function appendStudioMsg(role, text) {
       const div = document.createElement('div');
       div.className = `chat-bubble ${role}`;
       if (role === 'bot') {
-        div.innerHTML = formatStudioBotText(text);
+        div.innerHTML = `<div class="md-rendered">${renderMarkdown(text)}</div>`;
       } else {
         div.textContent = text;
       }
@@ -399,8 +449,20 @@
       }
     });
 
-    if (window.location.hash === '#chatbot') {
-      document.getElementById('chatbotTabBtn')?.click();
+    const hashTabMap = {
+      '#text': 'textTabBtn',
+      '#content': 'contentTabBtn',
+      '#img-gen': 'imgGenTabBtn',
+      '#img-cap': 'imgCapTabBtn',
+      '#chatbot': 'chatbotTabBtn',
+    };
+    function syncTabFromHash() {
+      const targetBtnId = hashTabMap[window.location.hash];
+      if (targetBtnId) {
+        document.getElementById(targetBtnId)?.click();
+      }
     }
+    syncTabFromHash();
+    window.addEventListener('hashchange', syncTabFromHash);
   });
 })();

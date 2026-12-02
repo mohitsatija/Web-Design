@@ -24,7 +24,7 @@ router.post('/', optionalAuth, async (req, res, next) => {
       category: category || 'Coursework',
       priority: priority || 'Medium',
       dueDate: dueDate || '',
-      ownerEmail: req.user?.email || 'guest@campusspark.ai',
+      ownerEmail: req.user?.email || 'guest@mohitsatija.dev',
     });
     return res.status(201).json({ message: 'Task created.', task });
   } catch (err) {
@@ -34,7 +34,20 @@ router.post('/', optionalAuth, async (req, res, next) => {
 
 router.patch('/:id', optionalAuth, async (req, res, next) => {
   try {
-    const updated = await dataStore.updateTask(req.params.id, req.body || {});
+    const allowed = {};
+    const body = req.body || {};
+    if (body.title !== undefined) {
+      if (String(body.title).trim().length < 2) {
+        return res.status(400).json({ error: 'Task title must be at least 2 characters.' });
+      }
+      allowed.title = String(body.title).trim();
+    }
+    if (body.category !== undefined) allowed.category = body.category;
+    if (body.priority !== undefined) allowed.priority = body.priority;
+    if (body.completed !== undefined) allowed.completed = Boolean(body.completed);
+    if (body.dueDate !== undefined) allowed.dueDate = String(body.dueDate);
+
+    const updated = await dataStore.updateTask(req.params.id, allowed);
     if (!updated) {
       return res.status(404).json({ error: 'Task not found.' });
     }

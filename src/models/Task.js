@@ -28,7 +28,7 @@ const taskSchema = new mongoose.Schema(
     },
     ownerEmail: {
       type: String,
-      default: 'guest@campusspark.ai',
+      default: 'guest@mohitsatija.dev',
     },
   },
   { timestamps: true }

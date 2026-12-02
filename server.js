@@ -19,9 +19,26 @@ const app = createApp();
 if (require.main === module) {
   init()
     .then(() => {
-      app.listen(PORT, () => {
-        console.log(`\n🚀 LakshayKhandelwalWeb running at http://localhost:${PORT}`);
+      const server = app.listen(PORT, () => {
+        console.log(`\n🚀 MohitSatijaWeb running at http://localhost:${PORT}`);
       });
+
+      server.on('error', (err) => {
+        if (err.code === 'EADDRINUSE') {
+          console.error(
+            `\n⚠️  Port ${PORT} is already in use. Stop the existing server (e.g. \`lsof -ti :${PORT} | xargs kill\`) or set a different PORT in .env.`
+          );
+          process.exit(1);
+        }
+        console.error('Server error:', err);
+        process.exit(1);
+      });
+
+      const shutdown = () => {
+        server.close(() => process.exit(0));
+      };
+      process.on('SIGINT', shutdown);
+      process.on('SIGTERM', shutdown);
     })
     .catch((err) => {
       console.error('Failed to start server:', err);

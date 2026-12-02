@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'campusspark-dev-secret-change-in-prod';
+const JWT_SECRET = process.env.JWT_SECRET || 'mohitsatijaweb-dev-secret-change-in-prod';
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 
 function signToken(user) {

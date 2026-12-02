@@ -1,8 +1,10 @@
 openapi: 3.0.3
 info:
-  title: LakshayKhandelwalWeb Full-Stack API
+  title: MohitSatijaWeb Full-Stack API
   version: 1.0.0
-  description: RESTful APIs for Authentication, Student Management, Tasks, Inquiries, Generative AI, and Diagnostics.
+  description: RESTful APIs for Authentication, RBAC, Student Management, Tasks, Inquiries, Generative AI, and Diagnostics by Mohit Satija.
+  contact:
+    name: Mohit Satija
 servers:
   - url: http://localhost:5000
 paths:
@@ -36,6 +38,14 @@ paths:
       responses:
         "200":
           description: Current user profile
+  /api/auth/users:
+    get:
+      summary: List all users (Admin or Faculty role required)
+      responses:
+        "200":
+          description: User list
+        "403":
+          description: Forbidden for non-admin/faculty roles
   /api/students:
     get:
       summary: List, search, filter, and sort students

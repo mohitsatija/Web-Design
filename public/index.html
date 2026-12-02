@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LakshayKhandelwalWeb — Full-Stack Startup & Student Platform</title>
+  <title>MohitSatijaWeb — Full-Stack Startup &amp; Student Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link href="/css/styles.css" rel="stylesheet" />
@@ -15,21 +15,22 @@
   <div id="appNavbar"></div>
 
   <main>
-    <!-- Hero Section (#2 Responsive Startup Landing Page) -->
+    <!-- Hero Bento Section -->
     <section class="hero-section py-5">
       <div class="container py-lg-4">
         <div class="row align-items-center g-5">
           <div class="col-lg-7">
-            <span class="badge rounded-pill text-bg-primary-subtle border border-primary-subtle text-primary px-3 py-2 mb-3">
-              <i class="bi bi-lightning-charge-fill me-1"></i> All-in-One Full-Stack AI Web Platform
-            </span>
-            <h1 class="display-5 fw-bold lh-sm mb-3">
-              One Unified Platform for <span class="gradient-text">Students, Startups & Generative AI</span>
+            <div class="d-inline-flex align-items-center gap-2 rounded-pill bg-primary-subtle text-primary px-3 py-2 mb-3 small fw-semibold border border-primary-subtle">
+              <span class="live-dot"></span>
+              <span>MohitSatijaWeb • By Mohit Satija</span>
+            </div>
+            <h1 class="display-4 fw-bold lh-sm mb-3">
+              One Modern Hub for <span class="gradient-text">Students, Startups &amp; Generative AI</span>
             </h1>
             <p class="lead text-secondary mb-4">
-              <strong>LakshayKhandelwalWeb</strong> combines a responsive Bootstrap 5 UI, interactive JavaScript DOM labs, JWT authentication, MongoDB Student Management &amp; CRUD APIs, Generative AI Studio (Text, Content, Images &amp; Chatbot), Postman docs, and security diagnostics in a single deployable app.
+              Built by <strong>Mohit Satija</strong> — <strong>MohitSatijaWeb</strong> unifies a responsive Bootstrap 5 startup interface, interactive DOM labs, Express + MongoDB Student CRUD, JWT auth, multi-modal Generative AI Studio, Postman/OpenAPI docs, and cloud deployment diagnostics.
             </p>
-            <div class="d-flex flex-wrap gap-2">
+            <div class="d-flex flex-wrap gap-2 mb-4">
               <a href="/students.html" class="btn btn-primary btn-lg px-4">
                 <i class="bi bi-people-fill me-2"></i>Open Student CRUD
               </a>
@@ -40,44 +41,59 @@
                 <i class="bi bi-braces me-2"></i>API &amp; Audit
               </a>
             </div>
+            <div class="d-flex flex-wrap gap-3 small text-secondary">
+              <span><i class="bi bi-check2-circle text-success me-1"></i>Express + MongoDB CRUD</span>
+              <span><i class="bi bi-check2-circle text-success me-1"></i>Bcrypt &amp; JWT Security</span>
+              <span><i class="bi bi-check2-circle text-success me-1"></i>Gemini / OpenAI / Flux AI</span>
+            </div>
           </div>
 
-          <!-- Live Stats Card -->
+          <!-- Live Telemetry Bento Card -->
           <div class="col-lg-5">
-            <div class="card glass-card p-4">
+            <div class="bento-card kpi-tile p-4">
               <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="mb-0 fw-bold"><i class="bi bi-activity text-primary me-2"></i>Live System Telemetry</h5>
-                <span id="liveDbBadge" class="badge text-bg-success">Connecting...</span>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="feature-icon-box bg-primary-subtle text-primary" style="width:38px;height:38px;font-size:1rem;border-radius:10px;">
+                    <i class="bi bi-activity"></i>
+                  </div>
+                  <div>
+                    <h6 class="mb-0 fw-bold">Live System Telemetry</h6>
+                    <div class="small text-secondary" style="font-size:0.78rem;">Real-time backend &amp; AI status</div>
+                  </div>
+                </div>
+                <span id="liveDbBadge" class="badge rounded-pill text-bg-success">Connecting...</span>
               </div>
+
               <div class="row g-3 text-center">
                 <div class="col-6">
-                  <div class="p-3 rounded-3 bg-body-tertiary">
-                    <div class="fs-3 fw-bold text-primary" id="heroTotalStudents">--</div>
+                  <div class="metric-chip p-3">
+                    <div class="fs-2 fw-bold text-primary tabular-nums" id="heroTotalStudents">--</div>
                     <div class="small text-secondary">Students Managed</div>
                   </div>
                 </div>
                 <div class="col-6">
-                  <div class="p-3 rounded-3 bg-body-tertiary">
-                    <div class="fs-3 fw-bold text-info" id="heroAvgGpa">--</div>
+                  <div class="metric-chip p-3">
+                    <div class="fs-2 fw-bold text-info tabular-nums" id="heroAvgGpa">--</div>
                     <div class="small text-secondary">Average GPA</div>
                   </div>
                 </div>
                 <div class="col-6">
-                  <div class="p-3 rounded-3 bg-body-tertiary">
-                    <div class="fs-3 fw-bold text-success" id="heroAvgAttendance">--</div>
+                  <div class="metric-chip p-3">
+                    <div class="fs-2 fw-bold text-success tabular-nums" id="heroAvgAttendance">--</div>
                     <div class="small text-secondary">Avg Attendance</div>
                   </div>
                 </div>
                 <div class="col-6">
-                  <div class="p-3 rounded-3 bg-body-tertiary">
-                    <div class="fs-3 fw-bold text-warning" id="heroAiStatus">Ready</div>
+                  <div class="metric-chip p-3">
+                    <div class="fs-2 fw-bold text-warning" id="heroAiStatus">Ready</div>
                     <div class="small text-secondary">AI Engine</div>
                   </div>
                 </div>
               </div>
-              <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
-                <span>LakshayKhandelwalWeb AI Assistant available bottom-right</span>
-                <button id="openChatShortcut" class="btn btn-sm btn-outline-primary" type="button">Chat Now</button>
+
+              <div class="mt-3 pt-3 border-top d-flex justify-content-between align-items-center gap-2 small">
+                <span class="text-secondary"><i class="bi bi-robot text-primary me-1"></i>webAi Assistant</span>
+                <button id="openChatShortcut" class="btn btn-sm btn-primary rounded-pill px-3" type="button">Chat Now</button>
               </div>
             </div>
           </div>
@@ -85,74 +101,75 @@
       </div>
     </section>
 
-    <!-- Interactive JS & DOM Manipulation + Quick CRUD Workspace (#3 & #5) -->
+    <!-- Interactive Labs Split Workspace -->
     <section class="py-5">
       <div class="container">
         <div class="row g-4">
-          <!-- Interactive DOM Calculator (#3) -->
+          <!-- Interactive DOM Calculator -->
           <div class="col-lg-6">
-            <div class="card glass-card h-100 p-4">
-              <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="bento-card h-100 p-4 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-3">
                 <div>
-                  <span class="badge text-bg-info-subtle text-info mb-1">Interactive JS + DOM</span>
-                  <h4 class="fw-bold mb-0">Live GPA &amp; Standing Simulator</h4>
+                  <span class="badge rounded-pill bg-info-subtle text-info mb-2">Interactive JS + DOM</span>
+                  <h4 class="fw-bold mb-1">Live GPA &amp; Standing Simulator</h4>
+                  <p class="text-secondary small mb-0">Adjust parameters below for real-time DOM calculation &amp; honors prediction.</p>
                 </div>
-                <i class="bi bi-sliders fs-3 text-info"></i>
+                <div class="feature-icon-box bg-info-subtle text-info">
+                  <i class="bi bi-sliders"></i>
+                </div>
               </div>
-              <p class="text-secondary small">
-                Adjust sliders below to manipulate the DOM in real time and compute academic standing &amp; scholarship eligibility.
-              </p>
 
-              <div class="mb-3">
-                <label class="form-label d-flex justify-content-between" for="calcGpaRange">
-                  <span>Current GPA (0 – 10)</span>
-                  <strong id="calcGpaVal" class="text-primary">8.5</strong>
+              <div class="metric-chip p-3 mb-3">
+                <label class="form-label d-flex justify-content-between mb-1" for="calcGpaRange">
+                  <span class="small fw-semibold">Current GPA (0 – 10)</span>
+                  <strong id="calcGpaVal" class="text-primary tabular-nums">8.5</strong>
                 </label>
                 <input id="calcGpaRange" type="range" class="form-range" min="0" max="10" step="0.1" value="8.5" />
               </div>
 
-              <div class="mb-3">
-                <label class="form-label d-flex justify-content-between" for="calcAttRange">
-                  <span>Attendance Percentage (0% – 100%)</span>
-                  <strong id="calcAttVal" class="text-success">88%</strong>
+              <div class="metric-chip p-3 mb-3">
+                <label class="form-label d-flex justify-content-between mb-1" for="calcAttRange">
+                  <span class="small fw-semibold">Attendance Percentage (0% – 100%)</span>
+                  <strong id="calcAttVal" class="text-success tabular-nums">88%</strong>
                 </label>
                 <input id="calcAttRange" type="range" class="form-range" min="0" max="100" step="1" value="88" />
               </div>
 
-              <div class="mb-3">
-                <label class="form-label d-flex justify-content-between" for="calcProjectsRange">
-                  <span>Completed AI/Web Projects</span>
-                  <strong id="calcProjVal" class="text-warning">4</strong>
+              <div class="metric-chip p-3 mb-3">
+                <label class="form-label d-flex justify-content-between mb-1" for="calcProjectsRange">
+                  <span class="small fw-semibold">Completed AI/Web Projects</span>
+                  <strong id="calcProjVal" class="text-warning tabular-nums">4</strong>
                 </label>
                 <input id="calcProjectsRange" type="range" class="form-range" min="0" max="12" step="1" value="4" />
               </div>
 
-              <div id="calcResultBox" class="p-3 rounded-3 bg-body-tertiary border mt-auto">
+              <div id="calcResultBox" class="p-3 rounded-3 bg-primary-subtle border border-primary-subtle mt-auto">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="fw-semibold">Composite Readiness Score</span>
-                  <span id="calcStandingBadge" class="badge text-bg-success">Honors Track</span>
+                  <span class="fw-semibold small">Composite Readiness Score</span>
+                  <span id="calcStandingBadge" class="badge rounded-pill text-bg-success">Honors Track</span>
                 </div>
-                <div class="progress mb-2" style="height: 10px;">
-                  <div id="calcProgressBar" class="progress-bar bg-success" style="width: 86%;"></div>
+                <div class="progress mb-2 rounded-pill" style="height: 10px;">
+                  <div id="calcProgressBar" class="progress-bar bg-success rounded-pill" style="width: 86%;"></div>
                 </div>
                 <div id="calcSummaryText" class="small text-secondary">Strong standing — eligible for Honors &amp; Startup Incubator.</div>
               </div>
             </div>
           </div>
 
-          <!-- Live Quick CRUD Task Board (#5 Express + MongoDB CRUD) -->
+          <!-- Live Quick CRUD Task Board -->
           <div class="col-lg-6">
-            <div class="card glass-card h-100 p-4">
-              <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="bento-card h-100 p-4 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-3">
                 <div>
-                  <span class="badge text-bg-primary-subtle text-primary mb-1">MongoDB + Express CRUD</span>
-                  <h4 class="fw-bold mb-0">Live Sprint &amp; Study Task Board</h4>
+                  <span class="badge rounded-pill bg-primary-subtle text-primary mb-2">MongoDB + Express CRUD</span>
+                  <h4 class="fw-bold mb-1">Live Sprint &amp; Study Task Board</h4>
+                  <p class="text-secondary small mb-0">Create, complete, and remove tasks persisted directly in the database.</p>
                 </div>
-                <span id="taskCountBadge" class="badge rounded-pill text-bg-secondary">0 tasks</span>
+                <span id="taskCountBadge" class="badge rounded-pill text-bg-secondary px-3 py-2">0 tasks</span>
               </div>
 
-              <form id="quickTaskForm" class="row g-2 mb-3">
-                <div class="col-sm-6">
+              <form id="quickTaskForm" class="row g-2 mb-2">
+                <div class="col-sm-5">
                   <input id="taskTitleInput" type="text" class="form-control" placeholder="Add task (e.g. Test Postman API)" required minlength="2" />
                 </div>
                 <div class="col-sm-3">
@@ -163,12 +180,25 @@
                     <option value="Assignment">Assignment</option>
                   </select>
                 </div>
-                <div class="col-sm-3 d-grid">
-                  <button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg me-1"></i>Add</button>
+                <div class="col-sm-2">
+                  <select id="taskPrioritySelect" class="form-select" aria-label="Task priority">
+                    <option value="Medium">Med</option>
+                    <option value="High">High</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </div>
+                <div class="col-sm-2 d-grid">
+                  <button class="btn btn-primary" type="submit" title="Add task"><i class="bi bi-plus-lg"></i></button>
                 </div>
               </form>
 
-              <div id="taskListContainer" class="d-flex flex-column gap-2 overflow-auto" style="max-height: 270px;">
+              <div class="d-flex gap-1 mb-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 task-filter-btn active" data-tfilter="all">All</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 task-filter-btn" data-tfilter="pending">Pending</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 task-filter-btn" data-tfilter="done">Completed</button>
+              </div>
+
+              <div id="taskListContainer" class="d-flex flex-column gap-2 overflow-auto flex-grow-1" style="max-height: 280px;">
                 <div class="text-secondary small">Loading tasks...</div>
               </div>
             </div>
@@ -177,24 +207,125 @@
       </div>
     </section>
 
-    <!-- All-in-One Feature Directory (#2-#15) -->
-    <section class="py-5 bg-body-tertiary border-top border-bottom">
+    <!-- All-in-One Module Directory -->
+    <section class="py-5 border-top border-bottom" style="background-color: var(--surface-card);">
       <div class="container">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end mb-4 gap-3">
           <div>
-            <h2 class="fw-bold mb-1">Every Feature Integrated in One Website</h2>
-            <p class="text-secondary mb-0">Filter modules interactively using the buttons below.</p>
+            <span class="badge rounded-pill bg-primary-subtle text-primary mb-2">Platform Modules</span>
+            <h2 class="fw-bold mb-1">Every Feature Integrated in MohitSatijaWeb</h2>
+            <p class="text-secondary mb-0">Filter modules interactively by stack layer.</p>
           </div>
-          <div class="btn-group" role="group" aria-label="Filter features">
-            <button type="button" class="btn btn-sm btn-primary feature-filter-btn" data-filter="all">All</button>
-            <button type="button" class="btn btn-sm btn-outline-primary feature-filter-btn" data-filter="frontend">Frontend &amp; UI</button>
-            <button type="button" class="btn btn-sm btn-outline-primary feature-filter-btn" data-filter="backend">Backend &amp; DB</button>
-            <button type="button" class="btn btn-sm btn-outline-primary feature-filter-btn" data-filter="ai">Generative AI</button>
-            <button type="button" class="btn btn-sm btn-outline-primary feature-filter-btn" data-filter="devops">Deploy &amp; Audit</button>
+          <div class="segmented-pills" role="group" aria-label="Filter features">
+            <button type="button" class="nav-link active feature-filter-btn" data-filter="all">All Modules</button>
+            <button type="button" class="nav-link feature-filter-btn" data-filter="frontend">Frontend &amp; UI</button>
+            <button type="button" class="nav-link feature-filter-btn" data-filter="backend">Backend &amp; DB</button>
+            <button type="button" class="nav-link feature-filter-btn" data-filter="ai">Generative AI</button>
+            <button type="button" class="nav-link feature-filter-btn" data-filter="devops">Deploy &amp; Audit</button>
           </div>
         </div>
 
         <div id="featureGrid" class="row g-3"></div>
+      </div>
+    </section>
+
+    <!-- Editions & Architecture Showcase -->
+    <section class="py-5">
+      <div class="container">
+        <div class="text-center mb-5">
+          <span class="badge rounded-pill bg-primary-subtle text-primary mb-2">Startup &amp; Campus Editions</span>
+          <h2 class="fw-bold">Built for Students, Startups &amp; Universities</h2>
+          <p class="text-secondary mb-0">Flexible tiers tailored for individual portfolios, JIC incubator teams, and campus deployments.</p>
+        </div>
+
+        <div class="row g-4 mb-5 align-items-stretch">
+          <div class="col-md-4">
+            <div class="bento-card h-100 p-4 d-flex flex-column">
+              <div class="small fw-semibold text-secondary text-uppercase">Student Starter</div>
+              <div class="display-6 fw-bold my-2">Free</div>
+              <p class="small text-secondary">For JECRC University students building full-stack portfolios.</p>
+              <ul class="list-unstyled small mb-4 d-flex flex-column gap-2">
+                <li><i class="bi bi-check-circle-fill text-success me-2"></i>GPA &amp; Sprint Task Lab</li>
+                <li><i class="bi bi-check-circle-fill text-success me-2"></i>Student CRUD Dashboard</li>
+                <li><i class="bi bi-check-circle-fill text-success me-2"></i>webAi Chatbot</li>
+              </ul>
+              <a href="/auth.html" class="btn btn-outline-primary mt-auto">Get Started Free</a>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="bento-card h-100 p-4 d-flex flex-column position-relative" style="border-color: var(--brand-primary); box-shadow: var(--card-shadow-hover);">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="small fw-semibold text-primary text-uppercase">Startup Pro</span>
+                <span class="badge rounded-pill text-bg-primary">Most Popular</span>
+              </div>
+              <div class="display-6 fw-bold my-2">&#8377;499<span class="fs-6 fw-normal text-secondary">/mo</span></div>
+              <p class="small text-secondary">For JIC student startups shipping AI SaaS products.</p>
+              <ul class="list-unstyled small mb-4 d-flex flex-column gap-2">
+                <li><i class="bi bi-check-circle-fill text-success me-2"></i>Full Generative AI Studio</li>
+                <li><i class="bi bi-check-circle-fill text-success me-2"></i>REST APIs + Postman Docs</li>
+                <li><i class="bi bi-check-circle-fill text-success me-2"></i>Helmet, Rate Limit &amp; JWT Auth</li>
+              </ul>
+              <a href="/ai-studio.html" class="btn btn-primary mt-auto">Launch AI Studio</a>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="bento-card h-100 p-4 d-flex flex-column">
+              <div class="small fw-semibold text-secondary text-uppercase">Campus Enterprise</div>
+              <div class="display-6 fw-bold my-2">Custom</div>
+              <p class="text-secondary small">Dedicated MongoDB Atlas &amp; cloud deployment on Vercel/Render.</p>
+              <ul class="list-unstyled small mb-4 d-flex flex-column gap-2">
+                <li><i class="bi bi-check-circle-fill text-success me-2"></i>Custom University Knowledge Base</li>
+                <li><i class="bi bi-check-circle-fill text-success me-2"></i>Multi-Role Faculty &amp; Admin Access</li>
+                <li><i class="bi bi-check-circle-fill text-success me-2"></i>Diagnostics &amp; Security Audit</li>
+              </ul>
+              <a href="/contact.html" class="btn btn-outline-secondary mt-auto">Contact Admissions</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonials -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <div class="bento-card p-4 h-100">
+              <div class="small text-warning mb-2">
+                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+              </div>
+              <p class="mb-3">“Having Student CRUD, JWT login, Postman docs, and the webAi Chatbot inside one clean portal saved us weeks of integration work.”</p>
+              <div class="d-flex align-items-center gap-2">
+                <span class="student-avatar">BT</span>
+                <div class="small fw-semibold text-secondary">B.Tech CSE Team • JECRC University Jaipur</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="bento-card p-4 h-100">
+              <div class="small text-warning mb-2">
+                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+              </div>
+              <p class="mb-3">“From responsive DOM validation to MongoDB persistence and Vercel/Render configs, everything runs seamlessly out of the box.”</p>
+              <div class="d-flex align-items-center gap-2">
+                <span class="student-avatar">JI</span>
+                <div class="small fw-semibold text-secondary">JIC Startup Incubator Demo Cohort</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Architecture Strip -->
+        <div class="bento-card p-4">
+          <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <div>
+              <h5 class="fw-bold mb-1"><i class="bi bi-layers-fill text-primary me-2"></i>Complete Full-Stack &amp; Cloud-Ready Architecture</h5>
+              <div class="small text-secondary">Bootstrap 5 Frontend • Express.js REST API • MongoDB + Mongoose • Bcrypt/JWT Auth • Gemini/OpenAI/Pollinations AI • Vercel &amp; Render Deploy Configs</div>
+            </div>
+            <div class="d-flex gap-2 flex-shrink-0">
+              <a href="/docs.html" class="btn btn-outline-primary">Inspect APIs &amp; Audit</a>
+              <a href="/auth.html" class="btn btn-primary">Sign In / Register</a>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>

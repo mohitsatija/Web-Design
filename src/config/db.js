@@ -4,7 +4,7 @@ let mongoConnected = false;
 let connectionMode = 'initializing';
 
 async function connectDB() {
-  const uri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/campusspark';
+  const uri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/mohitsatijaweb';
   if (process.env.FORCE_LOCAL_DB === 'true') {
     mongoConnected = false;
     connectionMode = 'local-json-store';

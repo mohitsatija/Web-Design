@@ -35,7 +35,7 @@ async function callGemini(prompt, { systemInstruction = '', temperature = 0.7, i
 
   const body = {
     contents: [{ role: 'user', parts }],
-    generationConfig: { temperature, maxOutputTokens: 1024 },
+    generationConfig: { temperature, maxOutputTokens: 2048 },
   };
   if (systemInstruction) {
     body.systemInstruction = { parts: [{ text: systemInstruction }] };
@@ -58,14 +58,24 @@ async function callGemini(prompt, { systemInstruction = '', temperature = 0.7, i
   return { provider: 'Google Gemini', model, mode: 'live-api', text };
 }
 
-async function callOpenAI(prompt, { systemInstruction = '', temperature = 0.7 } = {}) {
+async function callOpenAI(prompt, { systemInstruction = '', temperature = 0.7, imageDataUrl = null } = {}) {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return null;
 
   const model = process.env.OPENAI_MODEL || 'gpt-4o-mini';
   const messages = [];
   if (systemInstruction) messages.push({ role: 'system', content: systemInstruction });
-  messages.push({ role: 'user', content: prompt });
+  if (imageDataUrl) {
+    messages.push({
+      role: 'user',
+      content: [
+        { type: 'text', text: prompt },
+        { type: 'image_url', image_url: { url: imageDataUrl } },
+      ],
+    });
+  } else {
+    messages.push({ role: 'user', content: prompt });
+  }
 
   const resp = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
@@ -73,8 +83,8 @@ async function callOpenAI(prompt, { systemInstruction = '', temperature = 0.7 } 
       'Content-Type': 'application/json',
       Authorization: `Bearer ${apiKey}`,
     },
-    body: JSON.stringify({ model, messages, temperature, max_tokens: 1000 }),
-    signal: AbortSignal.timeout(20000),
+    body: JSON.stringify({ model, messages, temperature, max_tokens: 1600 }),
+    signal: AbortSignal.timeout(25000),
   });
 
   if (!resp.ok) {
@@ -151,7 +161,7 @@ async function runTextLLM(prompt, options = {}) {
 async function generateText({ prompt, tone = 'clear', maxLength = 'medium' }) {
   const lengthHint =
     maxLength === 'short' ? 'around 2-4 concise sentences' : maxLength === 'detailed' ? 'a thorough, well-structured explanation with examples' : 'a clear, medium-length response';
-  const systemInstruction = `You are LakshayKhandelwalWeb AI, a helpful academic and startup assistant. Answer the user's request directly and accurately in a ${tone} tone using ${lengthHint}.`;
+  const systemInstruction = `You are webAi, a helpful academic and startup assistant for MohitSatijaWeb. Answer the user's request directly and accurately in a ${tone} tone using ${lengthHint}.`;
   const live = await runTextLLM(prompt, { systemInstruction, temperature: 0.7 });
   if (live && live.text) {
     return { ...live, output: live.text };
@@ -169,7 +179,7 @@ async function generateText({ prompt, tone = 'clear', maxLength = 'medium' }) {
   ].join('\n');
 
   return {
-    provider: live?.rateLimitMessage ? 'Public AI Cooldown (Wait ~45s)' : 'LakshayKhandelwalWeb Offline Fallback',
+    provider: live?.rateLimitMessage ? 'Public AI Cooldown (Wait ~45s)' : 'MohitSatijaWeb Offline Fallback',
     model: 'fallback-v1',
     mode: 'demo-fallback',
     output,
@@ -203,10 +213,10 @@ async function generateContent({ contentType = 'blog', topic, tone = 'profession
       `We are excited to share our latest update on **${topic}**, crafted for ${audience}.`,
       '',
       `Best regards,`,
-      `LakshayKhandelwalWeb Team`,
+      `MohitSatijaWeb Team`,
     ].join('\n');
   } else if (contentType === 'social') {
-    output = `🚀 ${topic} for ${audience}! #AI #WebDev #LakshayKhandelwalWeb`;
+    output = `🚀 ${topic} for ${audience}! #AI #WebDev #MohitSatijaWeb`;
   } else {
     output = `# ${topic}\n\nA practical guide for ${audience} in a ${tone} tone.`;
   }
@@ -216,7 +226,7 @@ async function generateContent({ contentType = 'blog', topic, tone = 'profession
   }
 
   return {
-    provider: live?.rateLimitMessage ? 'Public AI Cooldown (Wait ~45s)' : 'LakshayKhandelwalWeb Offline Fallback',
+    provider: live?.rateLimitMessage ? 'Public AI Cooldown (Wait ~45s)' : 'MohitSatijaWeb Offline Fallback',
     model: 'template-llm-fallback',
     mode: 'demo-fallback',
     contentType,
@@ -249,7 +259,7 @@ async function chatWithAssistant({ message, history = [] }) {
       priority: 'Medium',
     });
     return {
-      provider: 'LakshayKhandelwalWeb AI Action',
+      provider: 'webAi Action',
       model: 'campus-agent-v1',
       mode: 'live-action',
       reply: `Done! I added the task **"${created.title}"** to your database. View or manage it on the [Home Sprint Board](/index.html).`,
@@ -260,7 +270,7 @@ async function chatWithAssistant({ message, history = [] }) {
     const tasks = await dataStore.listTasks();
     if (!tasks.length) {
       return {
-        provider: 'LakshayKhandelwalWeb AI Action',
+        provider: 'webAi Action',
         model: 'campus-agent-v1',
         mode: 'live-action',
         reply: 'You have no tasks right now. Type `add task: Build REST API` to create one!',
@@ -268,7 +278,7 @@ async function chatWithAssistant({ message, history = [] }) {
     }
     const lines = tasks.slice(0, 6).map((t) => `• ${t.completed ? '✅' : '⬜'} **${t.title}** (${t.category})`);
     return {
-      provider: 'LakshayKhandelwalWeb AI Action',
+      provider: 'webAi Action',
       model: 'campus-agent-v1',
       mode: 'live-action',
       reply: `Here are your latest tasks:\n${lines.join('\n')}\n\nManage them on [Home](/index.html).`,
@@ -282,7 +292,7 @@ async function chatWithAssistant({ message, history = [] }) {
     const { items } = await dataStore.listStudents({ status: statusFilter, sortBy: 'gpa', order: 'desc', limit: 6 });
     if (!items.length) {
       return {
-        provider: 'LakshayKhandelwalWeb AI Action',
+        provider: 'webAi Action',
         model: 'campus-agent-v1',
         mode: 'live-action',
         reply: 'No matching student records found. Add one on [Students Page](/students.html)!',
@@ -290,7 +300,7 @@ async function chatWithAssistant({ message, history = [] }) {
     }
     const list = items.map((s) => `• **${s.name}** (${s.rollNumber}) — ${s.department}, GPA **${Number(s.gpa).toFixed(1)}**, ${s.status}`);
     return {
-      provider: 'LakshayKhandelwalWeb AI Action',
+      provider: 'webAi Action',
       model: 'campus-agent-v1',
       mode: 'live-action',
       reply: `Found **${items.length}** student(s) (portal avg GPA **${stats.avgGpa}**):\n${list.join('\n')}\n\nOpen [Students Management](/students.html) to edit or export CSV.`,
@@ -310,13 +320,13 @@ async function chatWithAssistant({ message, history = [] }) {
   }
 
   const contextNote = [
-    `Live LakshayKhandelwalWeb Portal Stats: ${stats.totalStudents} enrolled students, average GPA ${stats.avgGpa}, average attendance ${stats.avgAttendance}%.`,
+    `Live MohitSatijaWeb Portal Stats: ${stats.totalStudents} enrolled students, average GPA ${stats.avgGpa}, average attendance ${stats.avgAttendance}%.`,
     'Available pages: Home (/index.html), Students CRUD (/students.html), AI Studio (/ai-studio.html), Auth (/auth.html), API Docs (/docs.html), Contact (/contact.html).',
     `JECRC University Jaipur Reference:\n${getAllJecrcSummaryText()}`,
   ].join('\n\n');
 
   const systemInstruction = [
-    'You are the official AI Chatbot for LakshayKhandelwalWeb & JECRC University Jaipur.',
+    'You are the official AI Chatbot for MohitSatijaWeb (created by Mohit Satija) & JECRC University Jaipur.',
     'Answer any user question helpfully, concisely, and accurately using the provided JECRC University knowledge base and live portal stats.',
     contextNote,
   ].join(' ');
@@ -335,19 +345,21 @@ async function chatWithAssistant({ message, history = [] }) {
   }
 
   let reply = '';
-  if (lower.includes('student') || lower.includes('gpa') || lower.includes('stat') || lower.includes('record')) {
-    reply = `Right now LakshayKhandelwalWeb tracks **${stats.totalStudents} students** with an average GPA of **${stats.avgGpa}** and **${stats.avgAttendance}%** attendance. Try asking **"list students"** or visit [Students Page](/students.html)!`;
+  if (lower.includes('mohit') || lower.includes('creator') || lower.includes('author') || lower.includes('founder')) {
+    reply = '**MohitSatijaWeb** was built by **Mohit Satija** as a complete full-stack & AI-enabled platform integrating Student CRUD, JWT Auth, REST APIs, Generative AI Studio, and cloud deployment.';
+  } else if (lower.includes('student') || lower.includes('gpa') || lower.includes('stat') || lower.includes('record')) {
+    reply = `Right now MohitSatijaWeb tracks **${stats.totalStudents} students** with an average GPA of **${stats.avgGpa}** and **${stats.avgAttendance}%** attendance. Try asking **"list students"** or visit [Students Page](/students.html)!`;
   } else if (lower.includes('api') || lower.includes('postman') || lower.includes('doc')) {
     reply = 'All RESTful APIs (`/api/students`, `/api/auth`, `/api/tasks`, `/api/ai/*`) and the Postman collection are on [API & Health Docs](/docs.html).';
   } else if (lower.includes('login') || lower.includes('auth') || lower.includes('password')) {
-    reply = 'Sign in or register on [Auth Page](/auth.html). Demo accounts: `admin@campusspark.ai` / `Admin@123` or `student@campusspark.ai` / `Student@123`.';
+    reply = 'Sign in or register on [Auth Page](/auth.html). Demo accounts: `admin@mohitsatija.dev` / `Admin@123` or `student@mohitsatija.dev` / `Student@123`.';
   } else {
     const cooldown = live?.rateLimitMessage ? `\n\n> ⏳ ${live.rateLimitMessage}` : '';
-    reply = `Hi! I'm the **LakshayKhandelwalWeb & JECRC University AI** assistant. Ask me about **JECRC placements**, **courses**, **JU Rhythm & clubs**, **hostels**, **admissions helpline**, or **list students** / **show tasks**!${cooldown}`;
+    reply = `Hi! I'm **webAi** (by Mohit Satija). Ask me about **JECRC placements**, **courses**, **JU Rhythm & clubs**, **hostels**, **admissions helpline**, or **list students** / **show tasks**!${cooldown}`;
   }
 
   return {
-    provider: live?.rateLimitMessage ? 'Public AI Cooldown (Wait ~45s)' : 'LakshayKhandelwalWeb AI Assistant',
+    provider: live?.rateLimitMessage ? 'Public AI Cooldown (Wait ~45s)' : 'webAi Assistant',
     model: 'campus-rag-fallback',
     mode: 'demo-fallback',
     reply,
@@ -356,9 +368,13 @@ async function chatWithAssistant({ message, history = [] }) {
 
 async function generateImage({ prompt, style = 'digital-art', size = '1024x1024' }) {
   const styledPrompt = `${prompt}, ${style.replace(/-/g, ' ')} style, high detail, clean composition`;
+  const [rawW, rawH] = String(size || '1024x1024').split('x').map(Number);
+  const pollW = rawW >= 1500 ? 1024 : 512;
+  const pollH = rawH >= 1500 ? 1024 : rawW > rawH ? 384 : rawH > rawW ? 768 : 512;
 
   if (process.env.OPENAI_API_KEY) {
     try {
+      const dalleSize = ['1024x1024', '1792x1024', '1024x1792'].includes(size) ? size : '1024x1024';
       const resp = await fetch('https://api.openai.com/v1/images/generations', {
         method: 'POST',
         headers: {
@@ -369,7 +385,7 @@ async function generateImage({ prompt, style = 'digital-art', size = '1024x1024'
           model: 'dall-e-3',
           prompt: styledPrompt,
           n: 1,
-          size,
+          size: dalleSize,
         }),
         signal: AbortSignal.timeout(25000),
       });
@@ -387,13 +403,13 @@ async function generateImage({ prompt, style = 'digital-art', size = '1024x1024'
         }
       }
     } catch (err) {
-      console.warn('[AI] OpenAI image generation failed, using Pollinations public API:', err.message);
+      console.warn('[AI] OpenAI image generation failed, using next provider:', err.message);
     }
   }
 
   const seed = Math.floor(Math.random() * 100000);
   const encoded = encodeURIComponent(styledPrompt);
-  const remoteUrl = `https://image.pollinations.ai/prompt/${encoded}?width=512&height=512&model=turbo&seed=${seed}&nologo=true`;
+  const remoteUrl = `https://image.pollinations.ai/prompt/${encoded}?width=${pollW}&height=${pollH}&model=flux&seed=${seed}&nologo=true`;
 
   if (process.env.DISABLE_PUBLIC_AI !== 'true') {
     try {
@@ -405,7 +421,7 @@ async function generateImage({ prompt, style = 'digital-art', size = '1024x1024'
           const b64 = Buffer.from(arrayBuf).toString('base64');
           return {
             provider: 'Pollinations Public AI',
-            model: 'turbo-public',
+            model: 'flux-public',
             mode: 'public-api',
             imageUrl: `data:${contentType};base64,${b64}`,
             remoteUrl,
@@ -417,9 +433,9 @@ async function generateImage({ prompt, style = 'digital-art', size = '1024x1024'
       console.warn('[AI] Server-side image proxy fetch failed, trying AI SVG fallback:', err.message);
     }
 
-    // Guaranteed visual fallback: AI-generated SVG artwork via text LLM if image endpoint is busy (503/timeout)
+    // Guaranteed visual fallback: AI-generated SVG artwork via Gemini/OpenAI/Pollinations text LLM
     try {
-      const svgRes = await callPollinationsText(
+      const svgRes = await runTextLLM(
         `Create a clean, colorful, detailed 512x512 SVG illustration representing: "${prompt}" in ${style} style. Return ONLY raw <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">...</svg> markup with gradients and shapes, no markdown fences.`,
         { temperature: 0.7 }
       );
@@ -427,9 +443,9 @@ async function generateImage({ prompt, style = 'digital-art', size = '1024x1024'
       if (match) {
         const svgB64 = Buffer.from(match[0], 'utf8').toString('base64');
         return {
-          provider: 'Pollinations AI Vector Engine',
+          provider: `${svgRes.provider} Vector Engine`,
           model: 'ai-svg-fallback',
-          mode: 'public-api',
+          mode: svgRes.mode || 'public-api',
           imageUrl: `data:image/svg+xml;base64,${svgB64}`,
           prompt: styledPrompt,
         };
@@ -441,7 +457,7 @@ async function generateImage({ prompt, style = 'digital-art', size = '1024x1024'
 
   return {
     provider: 'Pollinations Public AI API',
-    model: 'turbo-public',
+    model: 'flux-public',
     mode: 'public-api',
     imageUrl: remoteUrl,
     prompt: styledPrompt,
@@ -450,13 +466,13 @@ async function generateImage({ prompt, style = 'digital-art', size = '1024x1024'
 
 async function captionImage({ imageBase64, mimeType = 'image/png', filename = 'uploaded-image', hint = '', metadata = null }) {
   const cleanBase64 = String(imageBase64 || '').replace(/^data:[^;]+;base64,/, '');
+  const visionPrompt = hint
+    ? `Describe this image in detail and generate 5 concise tags. Context hint: ${hint}`
+    : 'Provide a clear, accurate caption for this image, followed by 5 relevant keywords/tags.';
 
   if (process.env.GEMINI_API_KEY && cleanBase64) {
     try {
-      const prompt = hint
-        ? `Describe this image in detail and generate 5 concise tags. Context hint: ${hint}`
-        : 'Provide a clear, accurate caption for this image, followed by 5 relevant keywords/tags.';
-      const gem = await callGemini(prompt, {
+      const gem = await callGemini(visionPrompt, {
         inlineImage: { data: cleanBase64, mimeType },
         temperature: 0.4,
       });
@@ -468,32 +484,52 @@ async function captionImage({ imageBase64, mimeType = 'image/png', filename = 'u
     }
   }
 
-  if (process.env.HUGGINGFACE_API_KEY && cleanBase64) {
+  if (process.env.OPENAI_API_KEY && cleanBase64) {
     try {
-      const buf = Buffer.from(cleanBase64, 'base64');
-      const hfResp = await fetch('https://api-inference.huggingface.co/models/Salesforce/blip-image-captioning-large', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${process.env.HUGGINGFACE_API_KEY}`,
-          'Content-Type': mimeType,
-        },
-        body: buf,
-        signal: AbortSignal.timeout(20000),
+      const oai = await callOpenAI(visionPrompt, {
+        imageDataUrl: `data:${mimeType};base64,${cleanBase64}`,
+        temperature: 0.4,
       });
-      if (hfResp.ok) {
-        const hfData = await hfResp.json();
-        const caption = hfData?.[0]?.generated_text;
-        if (caption) {
-          return {
-            provider: 'Hugging Face BLIP',
-            model: 'Salesforce/blip-image-captioning-large',
-            mode: 'live-api',
-            caption,
-          };
-        }
+      if (oai && oai.text) {
+        return { ...oai, caption: oai.text };
       }
     } catch (err) {
-      console.warn('[AI] Hugging Face captioning failed:', err.message);
+      console.warn('[AI] OpenAI vision captioning failed:', err.message);
+    }
+  }
+
+  if (process.env.HUGGINGFACE_API_KEY && cleanBase64) {
+    const buf = Buffer.from(cleanBase64, 'base64');
+    const hfEndpoints = [
+      'https://router.huggingface.co/hf-inference/models/Salesforce/blip-image-captioning-large',
+      'https://api-inference.huggingface.co/models/Salesforce/blip-image-captioning-large',
+    ];
+    for (const endpoint of hfEndpoints) {
+      try {
+        const hfResp = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${process.env.HUGGINGFACE_API_KEY}`,
+            'Content-Type': mimeType,
+          },
+          body: buf,
+          signal: AbortSignal.timeout(20000),
+        });
+        if (hfResp.ok) {
+          const hfData = await hfResp.json();
+          const caption = hfData?.[0]?.generated_text;
+          if (caption) {
+            return {
+              provider: 'Hugging Face BLIP',
+              model: 'Salesforce/blip-image-captioning-large',
+              mode: 'live-api',
+              caption,
+            };
+          }
+        }
+      } catch (err) {
+        console.warn(`[AI] Hugging Face captioning failed (${endpoint}):`, err.message);
+      }
     }
   }
 
@@ -529,7 +565,7 @@ async function captionImage({ imageBase64, mimeType = 'image/png', filename = 'u
   }
 
   return {
-    provider: 'LakshayKhandelwalWeb Vision Inspector',
+    provider: 'MohitSatijaWeb Vision Inspector',
     model: 'metadata-caption-fallback',
     mode: 'demo-fallback',
     caption: `A ${dims} ${mimeType.replace('image/', '').toUpperCase()} image ("${cleanName}", ~${sizeKb} KB)${colors ? ` with ${colors}` : ''}${hint ? ` — context: "${hint}"` : ''}. Add GEMINI_API_KEY or HUGGINGFACE_API_KEY in .env for full neural object recognition.`,

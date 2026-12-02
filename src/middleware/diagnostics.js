@@ -11,13 +11,17 @@ function sanitizeString(value) {
   return value.replace(/[<>]/g, '').trim();
 }
 
-function sanitizeObject(obj) {
+function sanitizeObject(obj, parentKey = '') {
   if (!obj || typeof obj !== 'object') return obj;
-  if (Array.isArray(obj)) return obj.map(sanitizeObject);
+  if (Array.isArray(obj)) return obj.map((item) => sanitizeObject(item, parentKey));
   const clean = {};
   for (const [k, v] of Object.entries(obj)) {
     if (k.startsWith('$') || k.includes('.')) continue; // Prevent NoSQL operator injection
-    clean[k] = typeof v === 'string' ? sanitizeString(v) : sanitizeObject(v);
+    if (k === 'password' && typeof v === 'string') {
+      clean[k] = v;
+    } else {
+      clean[k] = typeof v === 'string' ? sanitizeString(v) : sanitizeObject(v, k);
+    }
   }
   return clean;
 }

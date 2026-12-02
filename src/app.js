@@ -20,8 +20,10 @@ function createApp() {
   app.set('trust proxy', 1);
 
   // Security headers with CSP relaxed for Bootstrap CDN, Google Fonts, and Pollinations AI images
+  // Disable upgradeInsecureRequests & HSTS in local HTTP mode so Safari does not upgrade http://localhost to https://
   app.use(
     helmet({
+      hsts: process.env.NODE_ENV === 'production' ? undefined : false,
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
@@ -30,6 +32,7 @@ function createApp() {
           fontSrc: ["'self'", 'https://cdn.jsdelivr.net', 'https://fonts.gstatic.com'],
           imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
           connectSrc: ["'self'", 'https://cdn.jsdelivr.net'],
+          upgradeInsecureRequests: process.env.NODE_ENV === 'production' ? [] : null,
         },
       },
       crossOriginEmbedderPolicy: false,
@@ -56,7 +59,8 @@ function createApp() {
   app.get('/api/health', (_req, res) => {
     res.json({
       status: 'ok',
-      app: 'LakshayKhandelwalWeb',
+      app: 'MohitSatijaWeb',
+      author: 'Mohit Satija',
       dbMode: getDbMode(),
       mongoConnected: isMongoConnected(),
       aiProviders: getConfiguredProviders(),
@@ -67,13 +71,16 @@ function createApp() {
   app.get('/api/diagnostics', (_req, res) => {
     res.json({
       health: 'healthy',
+      app: 'MohitSatijaWeb',
+      author: 'Mohit Satija',
       dbMode: getDbMode(),
+      aiProviders: getConfiguredProviders(),
       metrics: getDiagnosticsSnapshot(),
       securityChecks: [
-        { check: 'Helmet Security Headers', status: 'pass' },
+        { check: 'Helmet Security Headers & CSP', status: 'pass' },
         { check: 'Rate Limiting (180 req/min)', status: 'pass' },
         { check: 'NoSQL Operator & XSS Input Sanitizer', status: 'pass' },
-        { check: 'Bcrypt Password Hashing + JWT Auth', status: 'pass' },
+        { check: 'Bcrypt Password Hashing + JWT RBAC', status: 'pass' },
         { check: 'Gzip/Deflate Response Compression', status: 'pass' },
       ],
     });
@@ -112,7 +119,7 @@ function createApp() {
   // Global error handler
   app.use((err, _req, res, _next) => {
     console.error('[Error]', err.message);
-    const status = err.statusCode || (err.name === 'ValidationError' ? 400 : 500);
+    const status = err.statusCode || (err.name === 'ValidationError' || err.name === 'CastError' ? 400 : 500);
     res.status(status).json({
       error: err.message || 'Internal Server Error',
     });

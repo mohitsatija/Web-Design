@@ -12,16 +12,33 @@
       list.innerHTML = data.items
         .map(
           (i) => `
-        <div class="p-3 rounded-3 border bg-body-tertiary">
-          <div class="d-flex justify-content-between align-items-center mb-1">
+        <div class="metric-chip p-3">
+          <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
             <strong>${escapeHtml(i.name)}</strong>
-            <span class="badge text-bg-primary">${escapeHtml(i.topic)}</span>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge rounded-pill bg-primary-subtle text-primary">${escapeHtml(i.topic)}</span>
+              <button class="btn btn-sm btn-outline-danger py-0 px-2 delete-inquiry-btn" type="button" data-id="${i._id}" title="Delete inquiry">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
           </div>
-          <div class="small text-secondary mb-1">${escapeHtml(i.email)} ${i.phone ? `• ${escapeHtml(i.phone)}` : ''}</div>
+          <div class="small text-secondary mb-1">${escapeHtml(i.email)} ${i.phone ? `• ${escapeHtml(i.phone)}` : ''} ${i.createdAt ? `• ${new Date(i.createdAt).toLocaleString()}` : ''}</div>
           <div class="small">${escapeHtml(i.message)}</div>
         </div>`
         )
         .join('');
+
+      list.querySelectorAll('.delete-inquiry-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          try {
+            await apiFetch(`/api/inquiries/${btn.dataset.id}`, { method: 'DELETE' });
+            showToast('Inquiry removed.', 'info');
+            loadInquiries();
+          } catch (err) {
+            showToast(err.message, 'danger');
+          }
+        });
+      });
     } catch (err) {
       list.innerHTML = `<div class="text-danger small">${escapeHtml(err.message)}</div>`;
     }
